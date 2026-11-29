@@ -415,5 +415,63 @@ private struct TunnelFormHost: View {
         settle()
         precondition(labels().contains("Save") && !labels().contains("Save & Reconnect"))
         print("PASS editor saves without switching tabs and reconnects a disconnected tab in place")
+
+        let key = ConnectionCredential(
+            password: "fixture-passphrase", privateKey: Data("fixture-key".utf8), keyName: "fixture-ed25519")
+        saved.authentication = SSHAuthentication.privateKey.rawValue
+        saved.port = 2222
+        try container.mainContext.save()
+        try CredentialStore.save(key, for: saved.id)
+        let sshDraft = ConnectionDraft(saved)
+        let sshTab = RemoteSession(profile: sshDraft, workspace: workspace)
+        sshTab.state = .disconnected
+        workspace.sessions = [sshTab]
+        workspace.select(sshTab.id)
+        window.contentView = NSHostingView(
+            rootView: ConnectionEditor(
+                workspace: workspace, request: EditorRequest(draft: sshDraft, mode: .edit),
+                loadCredential: CredentialStore.load
+            ).modelContainer(container))
+        settle()
+        func protocolPicker(in view: NSView) -> NSSegmentedControl? {
+            if let picker = view as? NSSegmentedControl, picker.accessibilityLabel() == "Protocol" { return picker }
+            return view.subviews.lazy.compactMap { protocolPicker(in: $0) }.first
+        }
+        func chooseProtocol(_ kind: RemoteProtocol) {
+            let picker = protocolPicker(in: window.contentView!)!
+            precondition(picker.isEnabled)
+            picker.selectedSegment = RemoteProtocol.allCases.firstIndex(of: kind)!
+            precondition(picker.sendAction(picker.action, to: picker.target))
+            settle()
+        }
+        func displayedPort() -> String {
+            let field = nodes(window).first { attribute($0, "accessibilityLabel") as? String == "Port" }!
+            return String(describing: attribute(field, "accessibilityValue")!)
+        }
+        precondition(labels().contains("fixture-ed25519"))
+        chooseProtocol(.rdp)
+        precondition(displayedPort() == "3389" && labels().contains("Save & Reconnect"))
+        precondition(labels().contains("Password") && !labels().contains("fixture-ed25519"))
+        typeText("Port", "3390")
+        chooseProtocol(.ssh)
+        precondition(displayedPort() == "2222" && labels().contains("fixture-ed25519"))
+        precondition(!labels().contains("Save & Reconnect"))
+        let unsavedCredential = try CredentialStore.load(saved.id)
+        precondition(saved.kind == .ssh && saved.port == 2222 && unsavedCredential == key)
+        chooseProtocol(.rdp)
+        precondition(displayedPort() == "3390")
+        press("Save & Reconnect")
+        let convertedCredential = try CredentialStore.load(saved.id)
+        precondition(saved.id == sshDraft.id && saved.kind == .rdp && saved.port == 3390)
+        precondition(saved.authentication == SSHAuthentication.password.rawValue && convertedCredential == nil)
+        let conversionDeadline = Date().addingTimeInterval(2)
+        while workspace.sessions.first === sshTab && Date() < conversionDeadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        precondition(workspace.sessions.count == 1 && workspace.selectedSession?.profile.kind == .rdp)
+        let rdpTab = workspace.sessions.first!
+        precondition(rdpTab !== sshTab && workspace.prompts.first?.sessionID == rdpTab.id)
+        workspace.close(rdpTab)
+        print("PASS saved protocol changes retain editor credentials and reconnect with the final protocol")
     }
 }

@@ -104,18 +104,39 @@ part=part.replace(needle, '''
 s=s[:a]+part+s[b:]
 # Probe directory opens ending in a separator, while retaining the canonical
 # search path for the following query. Production FreeRDP remains unchanged.
+a=s.index('static UINT rdpdr_server_send_device_create_request(')
+b=s.index('\n}',a)+2
+part=s[a:b]
+signature=part[:part.index('\n{')]
+part=part.replace('rdpdr_server_send_device_create_request(', 'fc_send_device_create_request(', 1)
+part=part.replace('UINT32 createDisposition)', 'UINT32 createDisposition, const char* pathOverride)', 1)
+part=part.replace('const char* path = irp->PathName;', 'const char* path = pathOverride ? pathOverride : irp->PathName;')
+s=s[:a]+part+'\n\n'+signature+'''
+{
+    return fc_send_device_create_request(context, irp, desiredAccess, createOptions,
+                                         createDisposition, nullptr);
+}
+'''+s[b:]
 a=s.index('static UINT rdpdr_server_drive_query_directory(RdpdrServerContext* context,')
 b=s.index('/*************************************************',a)
 part=s[a:b]
 needle='''return rdpdr_server_send_device_create_request(
-	    context, irp->DeviceId, irp->CompletionId, irp->PathName, FILE_READ_DATA | SYNCHRONIZE,'''
+	    context, irp, FILE_READ_DATA | SYNCHRONIZE,
+	    FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT, FILE_OPEN);'''
 assert needle in part
-part=part.replace(needle, r'''char openPath[sizeof(irp->PathName)] = {0};
-    strncpy(openPath, irp->PathName, sizeof(openPath) - 1);
-    if (openPath[0] && getenv("FARCAST_FIXTURE_DRIVE_DIRECTORY_SUFFIX"))
-        winpr_str_append("\\", openPath, ARRAYSIZE(openPath), nullptr);
-    return rdpdr_server_send_device_create_request(
-	    context, irp->DeviceId, irp->CompletionId, openPath, FILE_READ_DATA | SYNCHRONIZE,''')
+part=part.replace(needle, r'''char* openPath = nullptr;
+    size_t capacity = 0;
+    if (irp->PathName && *irp->PathName && getenv("FARCAST_FIXTURE_DRIVE_DIRECTORY_SUFFIX") &&
+        winpr_asprintf(&openPath, &capacity, "%s\\", irp->PathName) < 0)
+    {
+        dequeueAndDiscard(context, irp);
+        return CHANNEL_RC_NO_MEMORY;
+    }
+    ret = fc_send_device_create_request(
+        context, irp, FILE_READ_DATA | SYNCHRONIZE,
+        FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT, FILE_OPEN, openPath);
+    free(openPath);
+    return ret;''')
 s=s[:a]+part+s[b:]; p.write_text(s)
 PYFIX
 cmake -S "$fixture_source" -B .dependencies/rdp-fixture/build -DCMAKE_BUILD_TYPE=Release \

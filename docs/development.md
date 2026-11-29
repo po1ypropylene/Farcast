@@ -38,7 +38,7 @@ scripts/update-dependencies.py --latest
 # Apply pins/checksums and rebuild. Protocol verification is still required.
 scripts/update-dependencies.py --latest --apply --build
 # Or update just one component to a selected stable release:
-scripts/update-dependencies.py --freerdp 3.32.1 --apply --build
+scripts/update-dependencies.py --freerdp 3.33.1 --apply --build
 # Refresh the patched libssh2 master snapshot (resolved to an immutable commit):
 scripts/update-dependencies.py --libssh2 master --apply --build
 

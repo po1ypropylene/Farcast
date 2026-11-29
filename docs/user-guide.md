@@ -111,6 +111,10 @@ right-click and choose **Connect Direct** below **Connect** to bypass that VPN f
 this session, including reconnects. The saved VPN setting stays unchanged; ordinary
 **Connect** and double-click still use it. Direct connections follow the Mac’s normal
 network routing. Context menus provide editing, duplication, and deletion.
+Choose SSH, RDP, or VNC in Edit Connection to change a saved connection’s protocol.
+While the editor is open, switching back restores that protocol’s port and sign-in
+details, including an SSH key. The connection keeps its name, address, username,
+and VPN selection when you switch. Save uses the selected protocol and its credentials.
 When an edit changes the endpoint, sign-in, network or another session setting,
 **Save & Reconnect** applies it to the open tab, including a disconnected tab.
 Files and terminal appearance edits take effect on Save.

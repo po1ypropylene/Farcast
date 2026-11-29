@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 root, scenario = pathlib.Path(sys.argv[1]), sys.argv[2]
-lib = ctypes.CDLL(str(pathlib.Path('Vendor/Native/lib/libcrypto.3.dylib').resolve()))
+lib = ctypes.CDLL(str(pathlib.Path('Vendor/Native/lib/libcrypto.dylib').resolve()))
 class Group(ctypes.Structure):
     _fields_ = [('name', ctypes.c_char_p), ('g', ctypes.c_void_p), ('N', ctypes.c_void_p)]
 lib.SRP_get_default_gN.argtypes = [ctypes.c_char_p]

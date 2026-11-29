@@ -18,9 +18,9 @@ fetch() {
   fi
   [[ "$(git -C "$source_root/$name" rev-parse HEAD)" == "$revision" ]] || { echo "Unexpected revision for $name; remove its build checkout and retry." >&2; exit 1; }
 }
-fetch OpenSSL https://github.com/openssl/openssl.git openssl-3.6.5 c8bd5a57108599ac650bbae77fcabe3109dab2e8
-fetch libssh2 https://github.com/libssh2/libssh2.git master 3209951db4e47ef902db047d12f9f464f835c27e
-fetch FreeRDP https://github.com/FreeRDP/FreeRDP.git 3.32.1 bf217a504e54cc719880c228e82353382cd7d4fa
+fetch OpenSSL https://github.com/openssl/openssl.git openssl-4.1.0 2f4e3a5fec05394068cfa7379890ab552483a8a6
+fetch libssh2 https://github.com/libssh2/libssh2.git master dd1546700d0ed8ff7138bc1ccc288286fb3ab2b4
+fetch FreeRDP https://github.com/FreeRDP/FreeRDP.git 3.33.1 65bcca1913a28cbdd7eb913599f692bd2b707991
 fetch OpenH264 https://github.com/cisco/openh264.git v2.7.0 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
 fetch libsrtp https://github.com/cisco/libsrtp.git v2.8.1 6ff02afa8d2dc3f2e8896af391d137c1c66ff6fa
 jobs="$(sysctl -n hw.ncpu)"

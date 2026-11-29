@@ -97,6 +97,11 @@ appearances. Screen changes, Reduce Motion, Finder drops onto the Connections he
 full keyboard traversal and VoiceOver still need manual confirmation. Credential status
 is not inferred by loading saved passwords for the workspace overview.
 
+The connection editor harness uses a disposable library and synthetic credentials
+to switch a saved SSH profile to RDP and back. It checks restoration of the SSH
+port and key, persistence of the selected protocol under the original profile ID,
+credential isolation across protocols, and reconnection in the existing tab.
+
 ## Known implementation limits
 
 The workspace presentation harness checks repeated normal/Retina pop-out returns,

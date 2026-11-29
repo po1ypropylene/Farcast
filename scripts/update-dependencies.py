@@ -130,7 +130,8 @@ def main():
         label = 'FreeRDP / WinPR' if key == 'freerdp' else name
         notices = re.sub(rf'(\| {re.escape(label)} \| )[^|]+', rf'\g<1>{display_version} ', notices)
     if selected['swiftterm']:
-        pattern = r'(repositoryURL = "https://github.com/migueldeicaza/SwiftTerm"; requirement = \{kind = exactVersion; version = )(\d+\.\d+\.\d+)(; \};)'
+        pattern = (rf'(repositoryURL = "{re.escape(SWIFT_URL)}";\s*requirement = \{{\s*'
+                   r'kind = exactVersion;\s*version = )(\d+\.\d+\.\d+)(;\s*\};)')
         match = re.search(pattern, project)
         if not match:
             raise RuntimeError('Cannot locate SwiftTerm exact-version requirement.')

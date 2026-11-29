@@ -8,10 +8,10 @@ below. Redistributed builds must retain both Farcast's license and these notices
 |---|---|---|---|
 | libSRTP | 2.8.1 `6ff02afa8d2dc3f2e8896af391d137c1c66ff6fa` | BSD-3-Clause | https://github.com/cisco/libsrtp |
 | OpenH264 | 2.7.0 `1bca62311e447fd9c39fc93de2c4b96cd5ce971c` | BSD-2-Clause | https://github.com/cisco/openh264 |
-| FreeRDP / WinPR | 3.32.1 | Apache-2.0 | https://github.com/FreeRDP/FreeRDP |
-| libssh2 | master `3209951db4e47ef902db047d12f9f464f835c27e` (1.11.2_DEV) | BSD-3-Clause | https://github.com/libssh2/libssh2 |
-| OpenSSL | 3.6.5 | Apache-2.0 | https://github.com/openssl/openssl |
-| SwiftTerm | 1.99.0 | MIT | https://github.com/migueldeicaza/SwiftTerm |
+| FreeRDP / WinPR | 3.33.1 | Apache-2.0 | https://github.com/FreeRDP/FreeRDP |
+| libssh2 | master `dd1546700d0ed8ff7138bc1ccc288286fb3ab2b4` (1.11.2_DEV) | BSD-3-Clause | https://github.com/libssh2/libssh2 |
+| OpenSSL | 4.1.0 | Apache-2.0 | https://github.com/openssl/openssl |
+| SwiftTerm | 1.99.4 | MIT | https://github.com/migueldeicaza/SwiftTerm |
 
 The adjacent files contain upstream license texts. SwiftTerm is resolved through
 Swift Package Manager; the others are built from pinned source revisions by
@@ -32,14 +32,14 @@ are also included below. Test-only Paramiko is not included in the application.
 
 | Component | Pinned revision/version | License |
 |---|---|---|
-| wireguard-go | v0.0.0-20261006164505-2631ce99a06f | MIT |
+| wireguard-go | v0.0.0-20261024220952-b3bc704ef0ee | MIT |
 | gVisor netstack | v0.0.0-20250503011706-39ed1f5ac29c | Apache-2.0 |
-| Go runtime/toolchain | 1.27.1 used for validation | BSD-3-Clause |
-| golang.org/x/crypto | v0.37.0 | BSD-3-Clause |
-| golang.org/x/net | v0.39.0 | BSD-3-Clause |
-| golang.org/x/sys | v0.32.0 | BSD-3-Clause |
-| golang.org/x/time | v0.7.0 | BSD-3-Clause |
-| google/btree | v1.1.2 | Apache-2.0 |
+| Go runtime/toolchain | 1.27.4 used for validation | BSD-3-Clause |
+| golang.org/x/crypto | v0.59.0 | BSD-3-Clause |
+| golang.org/x/net | v0.63.0 | BSD-3-Clause |
+| golang.org/x/sys | v0.50.0 | BSD-3-Clause |
+| golang.org/x/time | v0.16.0 | BSD-3-Clause |
+| google/btree | v1.1.3 | Apache-2.0 |
 
 WireGuard source copyright (C) 2017–2025 WireGuard LLC. All rights reserved.
 The adjacent license texts and gVisor authors list ship in the app. The compiled
@@ -59,9 +59,9 @@ not a completed vulnerability or distribution/legal review.
 
 | Component | Pinned revision/version | License | Source |
 |---|---|---|---|
-| OpenVPN 3 Core | `1b4db00849bfb27e05c226cd13f6985527b6bb79` | MPL-2.0 (selected from upstream dual license) | https://github.com/OpenVPN/openvpn3/tree/1b4db00849bfb27e05c226cd13f6985527b6bb79 |
-| Asio | 1.30.2 | BSL-1.0 | https://github.com/chriskohlhoff/asio/tree/asio-1-30-2 |
-| fmt | 11.1.4 | MIT | https://github.com/fmtlib/fmt/tree/11.1.4 |
+| OpenVPN 3 Core | `cff0fa4205c2d88dcb59c695f41c89fea2f254c7` | MPL-2.0 (selected from upstream dual license) | https://github.com/OpenVPN/openvpn3/tree/cff0fa4205c2d88dcb59c695f41c89fea2f254c7 |
+| Asio | 1.38.2 | BSL-1.0 | https://github.com/chriskohlhoff/asio/tree/asio-1-38-2 |
+| fmt | 12.2.1 | MIT | https://github.com/fmtlib/fmt/tree/12.2.1 |
 
 OpenVPN Core copyright OpenVPN Inc. Its unmodified MPL-covered source is available
 at the exact source link above; `scripts/prepare-openvpn.sh` downloads and verifies

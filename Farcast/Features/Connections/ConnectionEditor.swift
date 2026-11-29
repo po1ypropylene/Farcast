@@ -16,6 +16,8 @@ struct ConnectionEditor: View {
     @State private var quickAddress = ""
     @State private var draft: ConnectionDraft
     @State private var credential = ConnectionCredential()
+    @State private var credentialsByProtocol: [RemoteProtocol: ConnectionCredential] = [:]
+    @State private var portsByProtocol: [RemoteProtocol: Int] = [:]
     @State private var originalCredential = ConnectionCredential()
     @State private var storageInfo = (text: "", warning: false)
     @State private var keyInfo = false
@@ -106,15 +108,6 @@ struct ConnectionEditor: View {
             .onChange(of: selectedTab) { old, new in
                 if old == .general && new != old { visitedFields.insert(.address) }
             }
-            .onChange(of: draft.kind) { _, new in
-                credential = ConnectionCredential()
-                revealPassword = false
-                if new != .ssh { draft.authentication = .password }
-            }
-            .onChange(of: draft.authentication) { _, _ in
-                credential = ConnectionCredential()
-                revealPassword = false
-            }
             .onChange(of: draft.endpointKey) { _, _ in refreshFingerprint() }
             .onChange(of: availableTabs) { _, tabs in
                 if !tabs.contains(selectedTab) { selectedTab = .general }
@@ -132,10 +125,7 @@ struct ConnectionEditor: View {
                     }
                 }
             }
-            ConnectionProtocolPicker(selection: protocolSelection).frame(height: 28).disabled(request.mode == .edit)
-                .help(
-                    request.mode == .edit
-                        ? "Create a new connection to use a different protocol" : "Connection protocol")
+            ConnectionProtocolPicker(selection: protocolSelection).frame(height: 28).help("Connection protocol")
             section("Server") {
                 row("Name") {
                     TextField("Name", text: $draft.name, prompt: Text("Defaults to address")).accessibilityLabel("Name")
@@ -186,7 +176,7 @@ struct ConnectionEditor: View {
                     if let message = domainMessage { inlineMessage(message) }
                 } else if draft.kind == .ssh {
                     row("Authentication") {
-                        Picker("Authentication", selection: $draft.authentication) {
+                        Picker("Authentication", selection: authenticationSelection) {
                             ForEach(SSHAuthentication.allCases) { Text($0.title).tag($0) }
                         }.labelsHidden().accessibilityLabel("Authentication")
                     }
@@ -221,11 +211,26 @@ struct ConnectionEditor: View {
         }
     }
     private var protocolSelection: Binding<RemoteProtocol> {
+        Binding(get: { draft.kind }, set: selectProtocol)
+    }
+    private func selectProtocol(_ kind: RemoteProtocol) {
+        guard kind != draft.kind else { return }
+        portsByProtocol[draft.kind] = draft.port
+        credentialsByProtocol[draft.kind] = credential
+        draft.port = portsByProtocol[kind] ?? kind.defaultPort
+        draft.kind = kind
+        credential = credentialsByProtocol[kind] ?? ConnectionCredential()
+        revealPassword = false
+        keyInfo = false
+    }
+    private var authenticationSelection: Binding<SSHAuthentication> {
         Binding(
-            get: { draft.kind },
-            set: { kind in
-                if draft.port == draft.kind.defaultPort { draft.port = kind.defaultPort }
-                draft.kind = kind
+            get: { draft.authentication },
+            set: { authentication in
+                guard authentication != draft.authentication else { return }
+                draft.authentication = authentication
+                credential = ConnectionCredential()
+                revealPassword = false
             })
     }
     private var tunnelSelection: Binding<String> {
@@ -678,7 +683,8 @@ struct ConnectionEditor: View {
             workspace.openSession(for: draft.id) != nil
         else { return false }
         let original = request.draft
-        return draft.host != original.host || draft.port != original.port || draft.username != original.username
+        return draft.kind != original.kind || draft.host != original.host || draft.port != original.port
+            || draft.username != original.username
             || draft.authentication != original.authentication || draft.domain != original.domain
             || draft.wireGuardID != original.wireGuardID || credential != originalCredential
             || draft.vncRemoteIsMac != original.vncRemoteIsMac || draft.launchFullScreen != original.launchFullScreen
@@ -781,7 +787,7 @@ struct ConnectionEditor: View {
     private func applyQuickAddress() {
         do {
             let address = try QuickConnectAddress.parse(quickAddress, defaultKind: draft.kind)
-            draft.kind = address.kind
+            selectProtocol(address.kind)
             draft.host = address.host
             draft.port = address.port
             if let username = address.username { draft.username = username }
@@ -808,21 +814,29 @@ struct ConnectionEditor: View {
             error = WireGuardError.unavailable.localizedDescription
             return
         }
-        let hasCredential =
-            draft.authentication == .privateKey ? credential.privateKey != nil : !credential.password.isEmpty
+        var snapshot = draft
+        if snapshot.kind != .ssh { snapshot.authentication = .password }
+        let hasCredential: Bool
+        switch snapshot.authentication {
+        case .password: hasCredential = !credential.password.isEmpty
+        case .privateKey: hasCredential = credential.privateKey != nil
+        case .interactive: hasCredential = false
+        }
         do {
             if request.mode != .quick {
-                if request.mode == .edit && remember && credential == originalCredential {
+                if request.mode == .edit && snapshot.kind == request.draft.kind && remember
+                    && credential == originalCredential
+                {
                     // Metadata-only edits do not rewrite credentials.
-                } else if remember && hasCredential && draft.authentication != .interactive {
+                } else if remember && hasCredential {
                     try CredentialStore.save(credential, for: draft.id)
                 } else {
                     try CredentialStore.delete(draft.id)
                 }
                 if let existing = saved.first(where: { $0.id == draft.id }) {
-                    existing.update(from: draft)
+                    existing.update(from: snapshot)
                 } else {
-                    context.insert(SavedConnection(draft: draft))
+                    context.insert(SavedConnection(draft: snapshot))
                 }
                 try context.save()
             }
@@ -831,7 +845,7 @@ struct ConnectionEditor: View {
                     UserDefaults.standard.set(localRsyncPath, forKey: RsyncDiscovery.preference)
                 }
                 for session in workspace.sessions {
-                    if session.profile.id == draft.id {
+                    if session.profile.id == draft.id && session.profile.kind == .ssh {
                         session.files.settings = draft.fileTransfer
                         if draft.fontSize != request.draft.fontSize
                             || draft.terminalTheme != request.draft.terminalTheme
@@ -842,7 +856,6 @@ struct ConnectionEditor: View {
                     if localRsyncPath != originalLocalPath { session.files.recheck() }
                 }
             }
-            let snapshot = draft
             let secret = hasCredential ? credential : nil
             dismiss()
             if connect {

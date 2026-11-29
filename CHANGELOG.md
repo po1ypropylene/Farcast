@@ -5,6 +5,10 @@ assigned only when a separate release request is made.
 
 ## Unreleased
 
+## 2.11.1 — 2026-11-30
+
+- Change a saved connection between SSH, RDP and VNC. The editor restores each protocol’s port and sign-in details when you switch back before saving, including the SSH authentication method and private key.
+- Update SwiftTerm, FreeRDP, OpenSSL, libssh2 and the WireGuard and OpenVPN transport dependencies.
 - Browse local and server folders in Files while an rsync or SFTP transfer continues to its original destination.
 
 ## 2.11.0 — 2026-11-27
