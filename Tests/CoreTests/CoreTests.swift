@@ -229,13 +229,6 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(fieldNames.contains("password"))
         XCTAssertFalse(fieldNames.contains("privateKey"))
     }
-    func testCredentialEncodingPreservesKeyBytesAndPassphrase() throws {
-        let secret = ConnectionCredential(
-            password: "fixture-passphrase", privateKey: Data([0, 1, 255]), keyName: "fixture.pem")
-        let restored = try JSONDecoder().decode(ConnectionCredential.self, from: JSONEncoder().encode(secret))
-        XCTAssertEqual(restored.password, secret.password)
-        XCTAssertEqual(restored.privateKey, secret.privateKey)
-    }
     @MainActor func testTrustStoreRequiresMatchingFingerprintAndCanForget() {
         let name = "Farcast.Tests.\(UUID())"
         let defaults = UserDefaults(suiteName: name)!

@@ -74,10 +74,6 @@ class MaintenanceTests(unittest.TestCase):
         for relative in module.PRESERVED:
             self.assertEqual((self.root / relative / 'sentinel').read_text(), 'dependency')
         self.assertFalse((self.root / '.build').exists())
-        self.assertFalse((self.root / '.build/Xcode/Build').exists())
-        self.assertFalse((self.root / '.build/wireguard/fixture').exists())
-        self.assertFalse((self.root / '.build/rdp-fixture').exists())
-        self.assertFalse((self.root / '.build/core-tests/debug').exists())
         self.assertFalse((self.root / 'DerivedData/Logs').exists())
 
     def test_test_harness_cleans_success_failure_and_child_processes(self):

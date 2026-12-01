@@ -28,45 +28,9 @@ clipboard ownership and control work still drain. Queue overload explicitly disc
 silently dropping a release. Disconnect stops draining and recovery creates a new
 client; stale-generation UI callbacks cannot deliver into its replacement.
 
-The adapter encodes extended scan codes with the FreeRDP extended bit and uses
-`KBD_FLAGS_RELEASE` for Unicode releases. The owned peer independently decodes
-these events after TLS/NLA transport. FreeRDP's fast-path keyboard representation
-carries press/release and extended state; repeated presses arrive as repeated
-press events. No remote input is injected into real servers by these tests.
+## Verification
 
-## Reproducible validation
-
-- `scripts/test-rdp-keyboard.sh`: every left/right modifier, duplicate snapshots,
-  overlapping Shifts, five Shift-letter sequences, missing-release repair, window
-  and application deactivation, held-modifier restoration, input disable, Caps Lock
-  synchronization, native window event routing and key repeat, Unicode fallback,
-  surrogate pairs, marked-text cleanup, Mac shortcuts and viewport transforms.
-- `scripts/prepare-rdp-fixture.sh`, `scripts/test-rdp.sh`,
-  `scripts/test-rdp-nla.sh`: the peer decodes an ordered sequence of Shift/letter
-  events, repeat presses, extended Control/navigation, Unicode code-unit pairs and
-  Caps Lock synchronization. A controlled FreeRDP input suspension retains the
-  complete sequence while draining clipboard ownership changes, then verifies
-  decoded delivery after resumption. Missing/reordered/mismatched PDUs fail the suite.
-- `scripts/test-workspace.sh` and `scripts/test-rdp-display-session.sh`: production
-  session ownership, detached/full-screen surfaces, disconnect/recovery and stale
-  callbacks. `scripts/test-vnc.sh` covers the shared desktop view's other adapter.
-
-These checks do not establish how every Windows application counts accessibility
-shortcuts, nor reproduce an intermittent failure in a long-lived production session.
-On an authorized interactive Windows session, verify ordinary and repeated capitals
-with Sticky Keys prompts enabled, overlapping left/right modifiers, app switching
-while holding Control/Alt/Shift/Command, session/tab switching, sheets, pop-out and
-full-screen transitions, then sustained typing. Confirm mouse/clipboard behavior
-at the same time if keyboard failure returns. Real input injection is outside the
-read-only live-server probe; that probe only authenticates, checks pixels and disconnects.
-
-Physical shortcuts still assume the negotiated US layout. Non-US remote layouts,
-AltGr, physical international/media keys, keyboard lock-state feedback from Windows,
-full IME candidate-window behavior, sleep/wake and production long-session behavior
-need separate live validation. Toggle synchronization sends the Mac Caps Lock
-state with Num Lock always enabled for Apple keypads; independent Num/Scroll Lock
-control is not implemented. Do not disable
-Windows accessibility features to mask malformed client input.
+Run `scripts/test-rdp-keyboard.sh` for AppKit event translation and `scripts/test-rdp.sh` and `scripts/test-rdp-nla.sh` for events decoded by the peer. Verify held modifiers across focus, pop-out and full-screen transitions on an authorized interactive Windows session. Leave Sticky Keys prompts enabled. Non-US layouts, AltGr, IME and sustained typing need live validation.
 
 ## Protocol references
 
