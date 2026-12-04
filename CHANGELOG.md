@@ -5,6 +5,8 @@ assigned only when a separate release request is made.
 
 ## Unreleased
 
+## 2.12.0 — 2026-12-04
+
 - Choose **FTP/FTPS** in the connection editor. **Use TLS (FTPS)** starts enabled for new connections. Switching it keeps the port and sign-in details.
 - Open FTP and FTPS connections in the same two-pane Files browser as SFTP. Connect directly or route control and passive data connections through WireGuard or OpenVPN.
 - FTPS requires a trusted certificate and uses explicit TLS by default or implicit TLS on port 990. Plain FTP sends credentials and files unencrypted. For moves between the Mac and an FTP server, copy first and delete separately.
