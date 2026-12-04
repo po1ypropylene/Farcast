@@ -47,64 +47,10 @@ until disconnected. Reconnect loads the current connection and WireGuard setting
   the configured peer address to the private server. The app does not change
   the server's routing/firewall. RDP UDP multitransport is disabled on this path;
   the existing desktop, input, clipboard and audio channels continue over TCP.
-- SSH, RDP, VNC, FTP and FTPS tabs using the same saved profile share one encrypted device with independent
+- Allow passive FTP data ports on the same server address as the control connection.
+- All tabs using the same saved profile share one encrypted device with independent
   destination connections. Disconnecting one tab leaves the others connected.
   Disconnect all sessions using a profile before applying edited keys/settings.
   Do not create separate profiles with the same private key for simultaneous use,
   or use that same WireGuard identity concurrently in an external VPN client:
   competing endpoints can disrupt connectivity at the server.
-
-## Privacy and lifecycle
-
-No WireGuard installation, administrator access, NetworkExtension, system TUN,
-macOS VPN profile, system routes or system DNS changes are needed. Only the app's
-selected sessions use the userspace stack. Direct sessions and other applications
-retain their existing networking.
-
-SwiftData stores configuration metadata and profile IDs. Private/preshared keys
-use the app's existing Keychain credential store and its disclosed development
-fallback (owner-only, unencrypted local files). Imported configuration files
-remain untouched and can contain plaintext keys; protect or remove the original
-file yourself after saving. Import never executes scripts or connects.
-
-The bundled helper receives keys/configuration through an anonymous input pipe,
-never command arguments or temporary configuration files. A separate random
-256-bit token protects each loopback-only ephemeral listener. Each token is scoped to its selected destination.
-FTP and FTPS also use passive data ports on the same server address. Closing a session
-cancels its listener, handshake and sockets. The last session closes the helper;
-parent exit/EOF and termination signals also close its device/listeners. Failures
-are redacted, with no direct fallback. SSH host-key trust and RDP TLS/NLA, VNC TLS and FTPS use the **original** host/port;
-server redirection to a different endpoint is refused on the tunneled path.
-
-## Build and verification
-
-Go 1.27+ is a developer build requirement; the shipped app requires no Go runtime
-installation. Normal dependency preparation/build scripts include the helper.
-For an Xcode build after source changes, first run scripts/prepare-wireguard.sh.
-The helper is nested-signed to inherit the app's sandbox. The app grants incoming
-and outgoing socket permissions for WireGuard UDP and the loopback bridge; no
-system VPN permission is involved. Final bundle verification checks those rights
-and runs a synthetic helper startup/cleanup probe from the signed app, alongside
-the arm64/macOS 27 signature/dependency/loader checks.
-Licenses and the module inventory ship under Resources/ThirdParty.
-
-```sh
-scripts/test-wireguard.sh
-scripts/test-wireguard-rdp.sh
-scripts/test-wireguard-sessions.sh
-scripts/test-wireguard-lifecycle.sh
-scripts/test-wireguard-migration.sh
-```
-
-Tests use generated disposable keys, loopback UDP peers, userspace IP addresses,
-synthetic SSH/SFTP and RDP servers and isolated storage. They do not use the protected real-server
-file, system VPN settings, the user's clipboard or persistent profiles.
-
-Endpoint DNS refreshes on manual reconnect, not periodically while connected.
-Production interoperability and release checks are tracked in [validation](validation.md).
-
-Startup failures distinguish invalid configuration, unresolved peer endpoint,
-missing/unlaunchable helper, initialization failure, listener failure and timeout.
-During server connection, errors distinguish missing DNS, failed DNS, a destination
-outside AllowedIPs and an unreachable private server. These messages contain no
-configuration values, keys or server identifiers.
