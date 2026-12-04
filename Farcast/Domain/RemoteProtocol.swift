@@ -7,6 +7,9 @@ enum RemoteProtocol: String, Codable, CaseIterable, Identifiable {
     case ftp = "FTP"
     case ftps = "FTPS"
     var isFTP: Bool { self == .ftp || self == .ftps }
+    static let editorChoices: [RemoteProtocol] = [.ssh, .rdp, .vnc, .ftps]
+    var editorChoice: RemoteProtocol { isFTP ? .ftps : self }
+    var editorTitle: String { isFTP ? "FTP/FTPS" : rawValue }
     var isDesktop: Bool { self == .rdp || self == .vnc }
     var id: String { rawValue }
     var icon: String {

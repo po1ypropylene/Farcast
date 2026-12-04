@@ -366,8 +366,8 @@ struct WorkspaceView: View {
                         )
                         .contextMenu {
                             Menu("New Connection in Folder") {
-                                ForEach(RemoteProtocol.allCases) { kind in
-                                    Button(kind.rawValue) { create(kind, folderID: folder.id) }
+                                ForEach(RemoteProtocol.editorChoices) { kind in
+                                    Button(kind.editorTitle) { create(kind, folderID: folder.id) }
                                 }
                             }
                             Button("New Subfolder…") {
@@ -389,11 +389,9 @@ struct WorkspaceView: View {
             })
     }
     @ViewBuilder private var addMenuItems: some View {
-        Button("New SSH Connection") { create(.ssh) }
-        Button("New RDP Connection") { create(.rdp) }
-        Button("New VNC Connection") { create(.vnc) }
-        Button("New FTP Connection") { create(.ftp) }
-        Button("New FTPS Connection") { create(.ftps) }
+        ForEach(RemoteProtocol.editorChoices) { kind in
+            Button("New \(kind.editorTitle) Connection") { create(kind) }
+        }
         Divider()
         Button("VPN Connections…") { workspace.showWireGuard = true }
         Button("Import from ~/.ssh/config…") { chooseSSHConfig() }

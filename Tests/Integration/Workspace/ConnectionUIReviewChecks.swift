@@ -209,6 +209,12 @@ private struct TunnelFormHost: View {
                 && attribute($0, "accessibilityRole") as? String == "AXTextField"
         }!
         precondition(attribute(address, "accessibilityValue") as? String == "fixture.invalid")
+        for scheme in ["ftp", "ftps"] {
+            typeText("Quick address", "\(scheme)://fixture-user@fixture.invalid:2121")
+            press("Use")
+            precondition(labels().contains("Use TLS (FTPS)"), "Missing TLS option in synthetic editor: \(labels())")
+            precondition(labels().contains { $0.contains("plain text") } == (scheme == "ftp"))
+        }
         print("PASS Quick Connect opens quietly and URL Use preserves explicit nonstandard protocol ports")
         for scheme in [ColorScheme.light, .dark] {
             let fixture = TunnelFormFixture()
@@ -440,7 +446,9 @@ private struct TunnelFormHost: View {
         func chooseProtocol(_ kind: RemoteProtocol) {
             let picker = protocolPicker(in: window.contentView!)!
             precondition(picker.isEnabled)
-            picker.selectedSegment = RemoteProtocol.allCases.firstIndex(of: kind)!
+            precondition(
+                (0..<picker.segmentCount).map { picker.label(forSegment: $0) } == ["SSH", "RDP", "VNC", "FTP/FTPS"])
+            picker.selectedSegment = RemoteProtocol.editorChoices.firstIndex(of: kind.editorChoice)!
             precondition(picker.sendAction(picker.action, to: picker.target))
             settle()
         }
@@ -449,11 +457,18 @@ private struct TunnelFormHost: View {
             return String(describing: attribute(field, "accessibilityValue")!)
         }
         precondition(labels().contains("fixture-ed25519"))
-        for kind in [RemoteProtocol.ftp, .ftps] {
-            chooseProtocol(kind)
-            precondition(displayedPort() == "21" && labels().contains("Password"))
-            precondition(labels().contains("Connect via") && !labels().contains("Terminal"))
-        }
+        chooseProtocol(.ftps)
+        precondition(displayedPort() == "21" && labels().contains("Password"))
+        precondition(labels().contains("Connect via") && !labels().contains("Terminal"))
+        precondition(labels().contains { $0.contains("trusted server certificate") })
+        typeText("Port", "2121")
+        press("Use TLS (FTPS)")
+        precondition(displayedPort() == "2121" && labels().contains { $0.contains("plain text") })
+        chooseProtocol(.vnc)
+        chooseProtocol(.ftp)
+        precondition(displayedPort() == "2121" && labels().contains { $0.contains("plain text") })
+        press("Use TLS (FTPS)")
+        precondition(displayedPort() == "2121" && labels().contains { $0.contains("trusted server certificate") })
         chooseProtocol(.rdp)
         precondition(displayedPort() == "3389" && labels().contains("Save & Reconnect"))
         precondition(labels().contains("Password") && !labels().contains("fixture-ed25519"))

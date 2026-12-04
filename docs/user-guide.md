@@ -4,7 +4,9 @@
 
 ## Connect
 
-Press **⌘N** for a saved connection or **⌘K** for Quick Connect. Choose SSH, RDP, VNC, FTP or FTPS, enter the server address and sign-in details, then connect. SSH accepts passwords, imported private keys and interactive prompts. Compare any unfamiliar host key or certificate fingerprint with one supplied by your administrator before trusting it.
+Press **⌘N** for a saved connection or **⌘K** for Quick Connect. Choose SSH, RDP, VNC or FTP/FTPS, enter the server address and sign-in details, then connect. SSH accepts passwords, imported private keys and interactive prompts. Compare any unfamiliar host key or certificate fingerprint with one supplied by your administrator before trusting it.
+
+On **FTP/FTPS**, leave **Use TLS (FTPS)** enabled for encrypted transfers or clear it for plain FTP. Quick Connect sets this option from the `ftps://` or `ftp://` address.
 
 Double-click a saved connection to open it. Use folders and search in the sidebar to find it again. **⌥⌘I** opens Connection Details. Close a popped-out window to return the session to the workspace. **⇧⌘R** reconnects.
 

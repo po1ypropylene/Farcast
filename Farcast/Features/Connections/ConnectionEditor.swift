@@ -18,6 +18,7 @@ struct ConnectionEditor: View {
     @State private var credential = ConnectionCredential()
     @State private var credentialsByProtocol: [RemoteProtocol: ConnectionCredential] = [:]
     @State private var portsByProtocol: [RemoteProtocol: Int] = [:]
+    @State private var lastFTPMode: RemoteProtocol = .ftps
     @State private var originalCredential = ConnectionCredential()
     @State private var storageInfo = (text: "", warning: false)
     @State private var keyInfo = false
@@ -142,16 +143,24 @@ struct ConnectionEditor: View {
                             .invalidBorder(portMessage != nil)
                     }
                 }
-                if draft.kind == .ftp {
-                    caption("FTP sends your password and files in plain text.")
-                } else if draft.kind == .ftps {
-                    caption(
-                        "Requires a trusted server certificate. Port 990 uses implicit TLS. Other ports use explicit TLS."
-                    )
-                }
                 if let message = hostMessage { inlineMessage(message) }
                 if let message = portMessage { inlineMessage(message) }
-
+                if draft.kind.isFTP {
+                    row("") {
+                        Toggle(
+                            "Use TLS (FTPS)",
+                            isOn: Binding(
+                                get: { draft.kind == .ftps },
+                                set: { draft.kind = $0 ? .ftps : .ftp }))
+                    }
+                    if draft.kind == .ftps {
+                        caption(
+                            "Requires a trusted server certificate. Port 990 uses implicit TLS. Other ports use explicit TLS."
+                        )
+                    } else {
+                        caption("FTP sends your password and files in plain text.")
+                    }
+                }
             }
             section("Sign in") {
                 if draft.kind == .vnc {
@@ -218,15 +227,26 @@ struct ConnectionEditor: View {
         }
     }
     private var protocolSelection: Binding<RemoteProtocol> {
-        Binding(get: { draft.kind }, set: selectProtocol)
+        Binding(
+            get: { draft.kind.editorChoice },
+            set: { choice in
+                guard choice != draft.kind.editorChoice else { return }
+                selectProtocol(choice.isFTP ? lastFTPMode : choice)
+            })
     }
     private func selectProtocol(_ kind: RemoteProtocol) {
-        guard kind != draft.kind else { return }
-        portsByProtocol[draft.kind] = draft.port
-        credentialsByProtocol[draft.kind] = credential
-        draft.port = portsByProtocol[kind] ?? kind.defaultPort
+        let previous = draft.kind.editorChoice
+        let next = kind.editorChoice
+        guard previous != next else {
+            draft.kind = kind
+            return
+        }
+        if draft.kind.isFTP { lastFTPMode = draft.kind }
+        portsByProtocol[previous] = draft.port
+        credentialsByProtocol[previous] = credential
+        draft.port = portsByProtocol[next] ?? kind.defaultPort
         draft.kind = kind
-        credential = credentialsByProtocol[kind] ?? ConnectionCredential()
+        credential = credentialsByProtocol[next] ?? ConnectionCredential()
         revealPassword = false
         keyInfo = false
     }
@@ -895,7 +915,7 @@ private struct ConnectionProtocolPicker: NSViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSSegmentedControl {
         let control = NSSegmentedControl(
-            labels: RemoteProtocol.allCases.map(\.rawValue), trackingMode: .selectOne,
+            labels: RemoteProtocol.editorChoices.map(\.editorTitle), trackingMode: .selectOne,
             target: context.coordinator, action: #selector(Coordinator.selectProtocol(_:)))
         control.controlSize = .regular
         control.segmentDistribution = .fill
@@ -905,7 +925,7 @@ private struct ConnectionProtocolPicker: NSViewRepresentable {
     func updateNSView(_ control: NSSegmentedControl, context: Context) {
         context.coordinator.parent = self
         control.isEnabled = context.environment.isEnabled
-        control.selectedSegment = RemoteProtocol.allCases.firstIndex(of: selection) ?? 0
+        control.selectedSegment = RemoteProtocol.editorChoices.firstIndex(of: selection) ?? 0
     }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {
         CGSize(width: proposal.width ?? 472, height: 28)
@@ -914,8 +934,8 @@ private struct ConnectionProtocolPicker: NSViewRepresentable {
         var parent: ConnectionProtocolPicker
         init(_ parent: ConnectionProtocolPicker) { self.parent = parent }
         @objc func selectProtocol(_ control: NSSegmentedControl) {
-            guard RemoteProtocol.allCases.indices.contains(control.selectedSegment) else { return }
-            parent.selection = RemoteProtocol.allCases[control.selectedSegment]
+            guard RemoteProtocol.editorChoices.indices.contains(control.selectedSegment) else { return }
+            parent.selection = RemoteProtocol.editorChoices[control.selectedSegment]
         }
     }
 }
