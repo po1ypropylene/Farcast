@@ -38,6 +38,7 @@ compile_native_adapter() {
     xcrun clang -r -nostdlib -arch arm64 -mmacosx-version-min=27.0 "${objects[@]}" -o "$output"
 }
 compile_native_clients() {
+    compile_native_adapter "$fixture_root/FTP.o" Farcast/Native/FTP/FTPTransport.m
     compile_native_adapter "$fixture_root/SSH.o" "${ssh_sources[@]}"
     compile_native_adapter "$fixture_root/RDP.o" Farcast/Native/RDP/RDPClient.m Farcast/Native/VNC/*.m
     compile_native_adapter "$fixture_root/RDPClipboard.o" Farcast/Native/RDP/RDPClipboard.m

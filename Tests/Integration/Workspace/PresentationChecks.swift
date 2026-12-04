@@ -465,6 +465,24 @@ private struct FolderFieldFixture: View {
                 SFTPView(controller: files, connected: false).defaultAppStorage(defaults).preferredColorScheme(.dark))
         settle()
         try snapshot("sftp", window: window)
+        for kind in [RemoteProtocol.ftp, .ftps] {
+            var draft = ConnectionDraft()
+            draft.kind = kind
+            draft.port = kind.defaultPort
+            draft.host = "files.fixture.invalid"
+            let browser = SFTPController(homeURL: localRoot, requiresAccess: false)
+            let fileSession = RemoteSession(profile: draft, workspace: workspace, persistent: false, files: browser)
+            browser.remotePath = "/"
+            browser.message = "0 server items"
+            fileSession.state = .connected
+            precondition(fileSession.terminal == nil && fileSession.desktop == nil && browser.ftpName == kind.rawValue)
+            window.contentView = NSHostingView(
+                rootView: SessionPane(session: fileSession, workspace: workspace).defaultAppStorage(defaults)
+                    .modelContainer(container))
+            settle()
+            try snapshot(kind.rawValue.lowercased(), window: window)
+            fileSession.disconnect()
+        }
         var opened: [String] = []
         let host = NSHostingView(rootView: FolderFieldFixture { opened.append($0) })
         window.contentView = host

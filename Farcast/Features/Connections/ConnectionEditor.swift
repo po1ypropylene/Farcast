@@ -142,6 +142,13 @@ struct ConnectionEditor: View {
                             .invalidBorder(portMessage != nil)
                     }
                 }
+                if draft.kind == .ftp {
+                    caption("FTP sends your password and files in plain text.")
+                } else if draft.kind == .ftps {
+                    caption(
+                        "Requires a trusted server certificate. Port 990 uses implicit TLS. Other ports use explicit TLS."
+                    )
+                }
                 if let message = hostMessage { inlineMessage(message) }
                 if let message = portMessage { inlineMessage(message) }
 
@@ -319,6 +326,7 @@ struct ConnectionEditor: View {
     }
     private typealias EditorTab = EditorRequest.Tab
     private var availableTabs: [EditorTab] {
+        if draft.kind.isFTP { return [.general] }
         var tabs: [EditorTab] =
             draft.kind == .ssh
             ? [.general, .terminal, .files, .tunnels]

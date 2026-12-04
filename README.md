@@ -6,6 +6,7 @@ Farcast is a native Mac app for SSH terminals, file transfers, and RDP and VNC d
 
 - **Manage connections.** Organize hosts into folders, find a saved connection by name, or use Quick Connect. Switch between sessions in tabs or move one into its own window.
 - **Work over SSH.** Use a terminal, forward ports, and drag files between your Mac and the server over the same login. File transfers prefer rsync with SFTP fallback. Keep browsing while a copy runs, or jump back to a recent folder.
+- **Transfer over FTP or FTPS.** Browse and drag files in the same two-pane view as SFTP. FTPS encrypts sign-in and file transfers.
 - **Use a remote desktop.** Connect to Windows over RDP or to a VNC desktop. RDP supports optional clipboard and folder sharing.
 - **Route through a VPN.** Assign a WireGuard or OpenVPN profile to a connection, or choose Connect Direct for a single session.
 - **Capture a session.** Press **⇧⌘S** to save the visible terminal or desktop as PNG or JPEG, copy it to the clipboard, or both.

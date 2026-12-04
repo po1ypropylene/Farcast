@@ -26,7 +26,7 @@ while IFS= read -r source; do session_sources+=("$source"); done < <(rg --files 
 xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.0 \
   -I "$products" -import-objc-header Farcast/Native-Bridge.h \
   "${session_sources[@]}" Tests/Integration/Workspace/SSHSessionChecks.swift \
-  "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
+  "$fixture_root/FTP.o" -lcurl "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
   -L Vendor/Native/lib -lssh2 -lfreerdp3 -lfreerdp-client3 -lwinpr3 -lcrypto -lssl -lz -lsrtp2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo \
   -Xlinker -rpath -Xlinker "$PWD/Vendor/Native/lib" -o "$fixture_root/ssh-session-client"
 "$fixture_root/ssh-session-client" "$(cat "$fixture_root/port")" "$fixture_root/fingerprint"
@@ -35,7 +35,7 @@ xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.
 xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.0 \
   -I "$products" -import-objc-header Farcast/Native-Bridge.h \
   "${session_sources[@]}" Tests/Integration/Workspace/PresentationChecks.swift \
-  "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
+  "$fixture_root/FTP.o" -lcurl "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
   -L Vendor/Native/lib -lssh2 -lfreerdp3 -lfreerdp-client3 -lwinpr3 -lcrypto -lssl -lz -lsrtp2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo \
   -Xlinker -rpath -Xlinker "$PWD/Vendor/Native/lib" -o "$fixture_root/presentation-client"
 "$fixture_root/presentation-client"
@@ -44,7 +44,7 @@ xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.
 xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.0 \
   -I "$products" -import-objc-header Farcast/Native-Bridge.h \
   "${session_sources[@]}" Tests/Integration/Workspace/DisplayPresentationChecks.swift \
-  "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
+  "$fixture_root/FTP.o" -lcurl "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
   -L Vendor/Native/lib -lssh2 -lfreerdp3 -lfreerdp-client3 -lwinpr3 -lcrypto -lssl -lz -lsrtp2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo \
   -Xlinker -rpath -Xlinker "$PWD/Vendor/Native/lib" -o "$fixture_root/display-client"
 "$fixture_root/display-client"
@@ -54,7 +54,7 @@ scripts/test-rdp-window-return.sh
 xcrun swiftc -parse-as-library -module-name Farcast -target arm64-apple-macos27.0 \
   -I "$products" -import-objc-header Farcast/Native-Bridge.h \
   "${session_sources[@]}" Tests/Integration/Workspace/TerminalInteractionChecks.swift \
-  "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
+  "$fixture_root/FTP.o" -lcurl "$fixture_root/SSH.o" "$fixture_root/RDP.o" "$fixture_root/RDPClipboard.o" "$fixture_root/RDPDrive.o" "$products/SwiftTerm.o" \
   -L Vendor/Native/lib -lssh2 -lfreerdp3 -lfreerdp-client3 -lwinpr3 -lcrypto -lssl -lz -lsrtp2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo \
   -Xlinker -rpath -Xlinker "$PWD/Vendor/Native/lib" -o "$fixture_root/terminal-client"
 "$fixture_root/terminal-client"

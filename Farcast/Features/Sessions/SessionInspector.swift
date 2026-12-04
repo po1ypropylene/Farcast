@@ -48,7 +48,7 @@ struct SessionInspector: View {
                     } else {
                         LabeledContent("Transport", value: "Direct")
                     }
-                    if session.profile.kind != .ssh {
+                    if session.profile.kind.isDesktop {
                         Divider()
                         Text("Desktop").font(.headline)
                         if !session.initialResolution.isEmpty {

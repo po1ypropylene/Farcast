@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/subtle"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -32,6 +33,7 @@ type configuration struct {
 	MTU        int    `json:"mtu"`
 }
 type request struct {
+	FTP           bool                `json:"ftp,omitempty"`
 	OpenVPN       *openVPNCredentials `json:"openVPN,omitempty"`
 	Command       string              `json:"command"`
 	Configuration configuration       `json:"configuration"`
@@ -105,8 +107,8 @@ func dial(ctx context.Context, stack *netstack.Net, allowed []netip.Prefix, host
 	return nil, unreachable
 }
 
-// The listener accepts one token-authenticated session only. Unauthenticated local
-// processes cannot consume the reserved remote connection or use a general proxy.
+// Ordinary leases accept one socket. FTP leases accept concurrent authenticated
+// control and passive data sockets, all restricted to the configured host.
 func serve(ctx context.Context, r request, stack *netstack.Net, allowed []netip.Prefix, ready func(int)) error {
 	token, err := hex.DecodeString(r.Token)
 	if err != nil || len(token) != 32 {
@@ -131,25 +133,49 @@ func serve(ctx context.Context, r request, stack *netstack.Net, allowed []netip.
 			local.Close()
 			continue
 		}
-		listener.Close()
+		port := r.Port
+		if r.FTP {
+			var requested uint16
+			if binary.Read(local, binary.BigEndian, &requested) != nil || requested == 0 {
+				local.Close()
+				continue
+			}
+			port = int(requested)
+		} else {
+			listener.Close()
+		}
 		local.SetDeadline(time.Time{})
-		defer local.Close()
 		timeout, cancel := context.WithTimeout(ctx, 25*time.Second)
 		dns, _ := addresses(r.Configuration.DNS, false)
-		remote, err := dial(timeout, stack, allowed, r.Host, r.Port, dns...)
+		remote, err := dial(timeout, stack, allowed, r.Host, port, dns...)
 		cancel()
 		if err != nil {
 			local.Write([]byte{failureStatus(err)})
+			local.Close()
+			if r.FTP {
+				continue
+			}
 			return err
 		}
-		defer remote.Close()
-		go func() { <-ctx.Done(); local.Close(); remote.Close() }()
-		if _, err = local.Write([]byte{1}); err != nil {
-			return err
+		if !r.FTP {
+			return serveSocket(ctx, local, remote)
 		}
-		relay(local, remote)
-		return nil
+		// Passive ports belong to the control peer, even with rotating DNS.
+		r.Host = remote.RemoteAddr().(*net.TCPAddr).IP.String()
+		go serveSocket(ctx, local, remote)
 	}
+}
+
+func serveSocket(ctx context.Context, local, remote net.Conn) error {
+	defer local.Close()
+	defer remote.Close()
+	stop := context.AfterFunc(ctx, func() { local.Close(); remote.Close() })
+	defer stop()
+	if _, err := local.Write([]byte{1}); err != nil {
+		return err
+	}
+	relay(local, remote)
+	return nil
 }
 func relay(a, b net.Conn) {
 	done := make(chan error, 2)

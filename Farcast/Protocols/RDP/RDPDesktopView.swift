@@ -1090,6 +1090,13 @@ final class RDPViewport: NSScrollView {
         if attach { attachDesktop() }
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    // SwiftUI can update a retired host after the session returns to the same slot.
+    // Only a mounted host may reclaim the persistent desktop.
+    var presentationOwner: (() -> Bool)?
+    func updatePresentation() {
+        guard let presentationOwner else { return }
+        if window != nil && presentationOwner() { attachDesktop() } else { detachDesktop() }
+    }
     func attachDesktop() {
         guard desktop.viewport !== self || documentView !== desktop else { return }
         // SwiftUI may reuse a scroll host after a pop-out. AppKit also retains
@@ -1114,6 +1121,7 @@ final class RDPViewport: NSScrollView {
         resizeViewportSize = nil
         resizeBackingScale = nil
         resizeWindow = nil
+        updatePresentation()
         layoutDesktop()
     }
     override func layout() {
@@ -1175,10 +1183,14 @@ final class RDPViewport: NSScrollView {
 struct DesktopSurface: NSViewRepresentable {
     let view: RDPDesktopView
     var canAttach: () -> Bool = { true }
-    func makeNSView(context: Context) -> RDPViewport { RDPViewport(desktop: view, attach: canAttach()) }
+    func makeNSView(context: Context) -> RDPViewport { RDPViewport(desktop: view, attach: false) }
     func updateNSView(_ nsView: RDPViewport, context: Context) {
-        if canAttach() { nsView.attachDesktop() } else { nsView.detachDesktop() }
+        nsView.presentationOwner = canAttach
+        nsView.updatePresentation()
         nsView.layoutDesktop()
     }
-    static func dismantleNSView(_ nsView: RDPViewport, coordinator: ()) { nsView.detachDesktop() }
+    static func dismantleNSView(_ nsView: RDPViewport, coordinator: ()) {
+        nsView.presentationOwner = nil
+        nsView.detachDesktop()
+    }
 }

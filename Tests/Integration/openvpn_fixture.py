@@ -99,6 +99,16 @@ verb 6
     with socket.create_connection(('127.0.0.1', reply2['port']), timeout=3) as session:
         session.sendall(token2)
         assert session.recv(1) == b'\x04', 'Closing one lease must preserve the other'
+    # An FTP lease authenticates each socket and applies the same route policy
+    # to the control port and passive ports, even after a refused dial.
+    ftp_token = os.urandom(32)
+    send(helper, dict(request, token=ftp_token.hex(), ftp=True, port=21))
+    ftp_reply = receive(helper, 3)
+    for destination in (21, 49152):
+        with socket.create_connection(('127.0.0.1', ftp_reply['port']), timeout=3) as session:
+            session.sendall(ftp_token + destination.to_bytes(2, 'big'))
+            assert session.recv(1) == bytes([4]), 'FTP sockets must obey OpenVPN routes'
+    send(helper, {'command': 'close', 'token': ftp_token.hex()})
     # The owned null-device peer discards plaintext IP packets, but its TUN-write
     # probe proves that gVisor's SYN traversed the socketpair and encrypted data channel.
     token3 = os.urandom(32)

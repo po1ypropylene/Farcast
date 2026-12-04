@@ -39,6 +39,19 @@ private final class FileWorkCancellation: @unchecked Sendable {
     }
 }
 
+protocol RemoteFileClient: AnyObject {
+    var fileOverwritePolicy: String? { get set }
+    var onFileConflict: ((String, String) -> Void)? { get set }
+    var onFiles: ((String, [AnyHashable: Any], String?) -> Void)? { get set }
+    var onFileProgress: ((String, UInt64, UInt64) -> Void)? { get set }
+    func resolveFileConflict(_ token: String, overwrite: Bool)
+    func cancelFiles()
+    func listDirectory(_ path: String, requestID: String)
+    func fileOperation(_ kind: String, source: String, destination: String, move: Bool, requestID: String)
+}
+
+extension FCSSHClient: RemoteFileClient {}
+
 private struct FileJob: Sendable {
     let id = UUID().uuidString
     let operation: String
@@ -117,7 +130,7 @@ private struct RemoteFolderCache {
     }
 }
 
-/// One controller per SSH session. Local folders and buffered sources retain their security scopes.
+/// One controller per file session. Local folders and buffered sources retain their security scopes.
 @MainActor final class SFTPController: ObservableObject {
     @Published var settings = FileTransferSettings() {
         didSet {
@@ -158,7 +171,7 @@ private struct RemoteFolderCache {
         recheck(refresh: false)
     }
     func recheck(refresh: Bool = true) {
-        guard let client, connectedForProbe, settings.method != .sftpOnly else { return }
+        guard let client = client as? FCSSHClient, connectedForProbe, settings.method != .sftpOnly else { return }
         let id = UUID().uuidString
         probeID = id
         remoteRsync = nil
@@ -197,7 +210,8 @@ private struct RemoteFolderCache {
     @Published private(set) var conflict: FileConflict?
     private var overwriteAll = false
     @Published private(set) var bufferedCount = 0
-    private weak var client: FCSSHClient?
+    var ftpName: String?
+    private weak var client: RemoteFileClient?
     private var requestID: String?
     private enum RemoteListing {
         case browse, refresh, reload
@@ -302,9 +316,9 @@ private struct RemoteFolderCache {
         dropProviders = []
     }
 
-    func attach(_ client: FCSSHClient) {
+    func attach(_ client: RemoteFileClient) {
         self.client = client
-        client.onRsyncProgress = { [weak self] id, line in
+        (client as? FCSSHClient)?.onRsyncProgress = { [weak self] id, line in
             DispatchQueue.main.async {
                 guard let self, self.requestID == id, !self.cancelling else { return }
                 if line.hasPrefix("item:") {
@@ -334,7 +348,7 @@ private struct RemoteFolderCache {
                 }
             }
         }
-        client.onFileTransferItem = { [weak self, weak client] id, current, total in
+        (client as? FCSSHClient)?.onFileTransferItem = { [weak self, weak client] id, current, total in
             DispatchQueue.main.async {
                 guard let self, let client, self.client === client else { return }
                 self.receiveTransferItem(id: id, current: Int(clamping: current), total: Int(clamping: total))
@@ -876,12 +890,14 @@ private struct RemoteFolderCache {
             runNext()
             return
         }
-        preparingTransfers = work.allSatisfy {
-            !$0.local && ["uploadTree", "downloadTree", "copyRemote"].contains($0.operation)
-        }
+        preparingTransfers =
+            client is FCSSHClient
+            && work.allSatisfy {
+                !$0.local && ["uploadTree", "downloadTree", "copyRemote"].contains($0.operation)
+            }
         if preparingTransfers {
             let id = begin("Counting files…")
-            client?.prepareFileTransfers(
+            (client as? FCSSHClient)?.prepareFileTransfers(
                 work.map { ["id": $0.id, "kind": $0.operation, "path": $0.source] }, requestID: id)
         } else {
             runNext()
@@ -914,14 +930,14 @@ private struct RemoteFolderCache {
         } else if let binary = batchLocal, let server = batchRemote {
             let upload = job.operation == "uploadTree"
             engineBadge = batchSettings.compress ? "rsync · compressed" : "rsync"
-            client?.transferRsync(
+            (client as? FCSSHClient)?.transferRsync(
                 [
                     "binary": binary.path, "server": server.path, "local": upload ? job.source : job.destination,
                     "remote": upload ? job.destination : job.source, "upload": upload, "policy": batchPolicy,
                     "compress": batchSettings.compress, "extra": batchSettings.extraRsyncArgs,
                 ], requestID: id)
         } else {
-            engineBadge = ["uploadTree", "downloadTree"].contains(job.operation) ? "SFTP" : nil
+            engineBadge = ["uploadTree", "downloadTree"].contains(job.operation) ? (ftpName ?? "SFTP") : nil
             client?.fileOperation(
                 job.operation, source: job.source, destination: job.destination, move: job.move, requestID: id)
         }

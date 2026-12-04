@@ -103,7 +103,7 @@ struct ConnectionProtocolIcon: View {
         let dark = colorScheme == .dark
         let increased = contrast == .increased
         switch kind {
-        case .ssh:
+        case .ssh, .ftp, .ftps:
             return dark
                 ? Color(red: increased ? 0.55 : 0.35, green: 0.85, blue: 0.86)
                 : Color(red: 0, green: increased ? 0.34 : 0.42, blue: increased ? 0.38 : 0.46)
@@ -122,7 +122,7 @@ struct ConnectionProtocolIcon: View {
         let light: NSColor
         let dark: NSColor
         switch kind {
-        case .ssh:
+        case .ssh, .ftp, .ftps:
             light = NSColor(srgbRed: 0.75, green: 0.95, blue: 0.95, alpha: 1)
             dark = NSColor(srgbRed: 0, green: 0.20, blue: 0.24, alpha: 1)
         case .rdp:

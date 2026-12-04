@@ -49,6 +49,7 @@ import SwiftUI
 
     let terminal: TerminalController?
     let desktop: RDPDesktopView?
+    private var ftp: FTPClient?
     private var ssh: FCSSHClient?
     private var vnc: FCVNCClient?
     @Published private(set) var vncTyping = false
@@ -137,11 +138,18 @@ import SwiftUI
         self.workspace = workspace
         self.persistent = persistent
         self.bypassVPN = bypassVPN
-        self.files = files ?? SFTPController(connectionID: profile.kind == .ssh ? profile.id : nil)
+        self.files = files ?? SFTPController(connectionID: profile.kind.isDesktop ? nil : profile.id)
         self.files.settings = profile.fileTransfer
+        if profile.kind.isFTP {
+            self.files.ftpName = profile.kind.rawValue
+            self.files.settings.method = .sftpOnly
+        }
         self.forwarding = SSHForwardingController(rules: profile.forwardingRules)
         if profile.kind == .ssh {
             terminal = TerminalController(profile: profile)
+            desktop = nil
+        } else if profile.kind.isFTP {
+            terminal = nil
             desktop = nil
         } else {
             terminal = nil
@@ -162,7 +170,7 @@ import SwiftUI
         record(
             "Starting \(profile.kind.rawValue) session via \(profile.wireGuardID == nil ? "direct transport" : "VPN").")
         if profile.kind == .rdp { rdpCredential = credential }
-        if profile.kind == .ssh || (profile.kind == .vnc && profile.vncRemoteIsMac),
+        if profile.kind.isFTP || profile.kind == .ssh || (profile.kind == .vnc && profile.vncRemoteIsMac),
             let error = profile.validationMessage
         {
             update("failed", message: error, attempt: generation)
@@ -195,6 +203,7 @@ import SwiftUI
             tunnel = transport
             let host = profile.host
             let port = profile.port
+            let isFTP = profile.kind.isFTP
             let reference = WeakRemoteSession(self)
             let onExit: @Sendable () -> Void = {
                 Task { @MainActor in
@@ -223,6 +232,7 @@ import SwiftUI
                     let endpoint = try await Task.detached(priority: .userInitiated) {
                         try transport.start(
                             id: tunnelID, configuration: configuration, credential: keys, host: host, port: port,
+                            ftp: isFTP,
                             onExit: onExit)
                     }.value
                     guard let self, self.generation == attempt, !Task.isCancelled else {
@@ -259,6 +269,23 @@ import SwiftUI
                     ?? WireGuardError.unavailable.localizedDescription, attempt: attempt)
         }
     }
+    private func attachFiles(_ client: RemoteFileClient, attempt: UUID) {
+        files.attach(client)
+        let fileController = files
+        client.onFiles = { [weak self, fileController] id, result, error in
+            DispatchQueue.main.async {
+                guard let self, self.generation == attempt else { return }
+                fileController.receive(id: id, result: result, error: error)
+            }
+        }
+        client.onFileProgress = { [weak self, fileController] id, bytes, total in
+            DispatchQueue.main.async {
+                guard let self, self.generation == attempt else { return }
+                fileController.receiveProgress(id: id, bytes: bytes, total: total)
+            }
+        }
+    }
+
     private func startProtocol(
         credential: ConnectionCredential, attempt previousAttempt: UUID? = nil,
         tunnelPort: Int = 0, tunnelToken: String? = nil
@@ -293,20 +320,7 @@ import SwiftUI
                     }
                 }
             }
-            files.attach(client)
-            let fileController = files
-            client.onFiles = { [weak self, fileController] id, result, error in
-                DispatchQueue.main.async {
-                    guard let self, self.generation == attempt else { return }
-                    fileController.receive(id: id, result: result, error: error)
-                }
-            }
-            client.onFileProgress = { [weak self, fileController] id, bytes, total in
-                DispatchQueue.main.async {
-                    guard let self, self.generation == attempt else { return }
-                    fileController.receiveProgress(id: id, bytes: bytes, total: total)
-                }
-            }
+            attachFiles(client, attempt: attempt)
             terminal.sendBytes = { [weak client] in client?.send($0) }
             terminal.resize = { [weak client] cols, rows in client?.resizeColumns(cols, rows: rows) }
             terminal.updateTitle = { [weak self] title in self?.remoteTitle = title }
@@ -354,6 +368,25 @@ import SwiftUI
             client.connectHost(
                 profile.host, port: profile.port, username: profile.username, password: credential.password,
                 privateKey: credential.privateKey, authentication: profile.authentication.rawValue)
+        } else if profile.kind.isFTP {
+            let transport = FCFTPTransport(
+                host: profile.host, port: profile.port, secure: profile.kind == .ftps, username: profile.username,
+                password: credential.password)
+            transport.tunnelPort = tunnelPort
+            transport.tunnelToken = tunnelToken
+            let client = FTPClient(transport: transport)
+            ftp = client
+            credentialsRejected = false
+            attachFiles(client, attempt: attempt)
+            client.onConnect = { [weak self, weak client] error, rejected in
+                DispatchQueue.main.async {
+                    guard let self, let client, self.ftp === client, self.generation == attempt else { return }
+                    self.credentialsRejected = rejected
+                    self.update(error == nil ? "connected" : "failed", message: error ?? "Connected", attempt: attempt)
+                    if error == nil { self.files.showFiles() }
+                }
+            }
+            client.connect()
         } else if profile.kind == .vnc, let desktop {
             startVNC(
                 credential: credential, desktop: desktop, attempt: attempt, tunnelPort: tunnelPort,
@@ -1006,6 +1039,8 @@ import SwiftUI
             rdpHealthTask = nil
             vncTyping = false
             retireFullScreen()
+            ftp?.cancelFiles()
+            ftp = nil
             files.disconnected()
             forwarding.disconnected()
             tunnelTask?.cancel()
@@ -1178,6 +1213,8 @@ import SwiftUI
         desktop?.cancelPendingDisplayWork()
         desktop?.releaseInput()
         desktop?.inputEnabled = false
+        ftp?.cancelFiles()
+        ftp = nil
         files.disconnected()
         forwarding.disconnected()
         ssh?.disconnect()

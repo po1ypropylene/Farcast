@@ -42,7 +42,7 @@ extension Workspace {
     }
     func toggleSessionFullScreen() {
         guard let session = activeSession else { return }
-        if session.profile.kind == .ssh {
+        if !session.profile.kind.isDesktop {
             NSApp.keyWindow?.toggleFullScreen(nil)
         } else if session.fullScreenPresented {
             session.exitFullScreen()

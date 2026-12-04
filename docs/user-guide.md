@@ -87,10 +87,10 @@ require approval; report recurring prompts rather than deleting your saved crede
 
 ## Connect
 
-1. Choose **SSH Terminal**, **Remote Desktop**, **VNC Desktop**, or **Quick Connect**.
+1. Choose **SSH Terminal**, **Remote Desktop**, **VNC Desktop**, **FTP**, **FTPS**, or **Quick Connect**.
 2. Enter the protocol, name, server address, port, username and password in the
    connection editor. Server address is just the IP address or host name. Port is
-   a separate field, initially 22 for SSH, 3389 for RDP or 5900 for VNC. VNC usernames are optional except with X509Plain authentication. RDP also has an optional domain. Use the pinned **Display**, **Devices & audio**,
+   a separate field, initially 22 for SSH, 3389 for RDP, 5900 for VNC or 21 for FTP and FTPS. VNC usernames are optional except with X509Plain authentication. RDP also has an optional domain. Use the pinned **Display**, **Devices & audio**,
    **Terminal** and **Security** tabs for the applicable options. The form opens on
    **General**; tab changes keep the values you entered.
 3. For SSH, choose Password or select an imported private key. Password also supports
@@ -99,7 +99,7 @@ require approval; report recurring prompts rather than deleting your saved crede
    Keys and their passphrases can be saved on this Mac. There is no SSH-agent requirement.
 4. Save the connection, or choose **Save & Connect**. Quick Connect uses credentials
    for the session only and does not create a saved profile. Its **Quick address**
-   field accepts user@host:port, ssh://, rdp:// and vnc:// addresses; choose **Use**
+   field accepts user@host:port, ssh://, rdp://, vnc://, ftp:// and ftps:// addresses; choose **Use**
    or press Return to fill the ordinary fields. Enter passwords only in Password.
 5. Compare an unknown SSH host-key or untrusted RDP certificate fingerprint with
    your administrator's fingerprint before accepting it. Changed remembered
@@ -111,7 +111,7 @@ right-click and choose **Connect Direct** below **Connect** to bypass that VPN f
 this session, including reconnects. The saved VPN setting stays unchanged; ordinary
 **Connect** and double-click still use it. Direct connections follow the Mac’s normal
 network routing. Context menus provide editing, duplication, and deletion.
-Choose SSH, RDP, or VNC in Edit Connection to change a saved connection’s protocol.
+Choose SSH, RDP, VNC, FTP or FTPS in Edit Connection to change a saved connection’s protocol.
 While the editor is open, switching back restores that protocol’s port and sign-in
 details, including an SSH key. The connection keeps its name, address, username,
 and VPN selection when you switch. Save uses the selected protocol and its credentials.
@@ -151,7 +151,7 @@ before the app exits.
 
 In **Farcast → Settings → General → When already connected**, choose **Open a new
 session** (the default) or **Switch to connected session**. Switching selects an
-already connected tab for the same saved SSH, RDP or VNC profile and route, or brings its
+already connected tab for the same saved profile and route, or brings its
 popped-out window forward, without signing in again. If several sessions match,
 the first in tab order is selected. Disconnected, failed and connecting tabs do
 not prevent a new session. Separate saved profiles remain independent even when
@@ -486,6 +486,26 @@ a session prevents its automatic wake recovery. Display sleep alone does not dis
   decoding, microphone capture, RD Gateway, RemoteApp, smart cards and printers
   are not included in this release.
 
+## FTP and FTPS
+
+Choose **New FTPS Connection**, enter the server, username and password, and select
+**Direct** or a VPN under **Connect via**. Farcast uses explicit TLS on port 21
+and other custom ports. Set port 990 for implicit TLS. The certificate must be
+trusted and match the server address. Choose **FTP** only when plain text is
+appropriate. Anyone able to read the unencrypted traffic can see the password
+and file contents, including beyond the VPN endpoint.
+
+The connection opens directly in **Files**. Browse, drag files or folders between
+panes, and choose how to handle existing files as in SFTP. Both protocols use
+passive mode. Allow the server’s passive ports on the selected route. The server
+must provide UTF-8 MLSD or Unix-style LIST listings.
+
+Rename or move items on the server with Rename or Cut and Paste. To move between
+the Mac and server, copy, check the result and delete the source separately.
+Copying within the server uses temporary space on your Mac. Uploads use a
+temporary sibling and require server rename support. Some servers refuse to
+replace existing files. An interrupted upload can leave a hidden .farcast- file.
+
 ## Take a session screenshot
 
 Click the camera in the session toolbar, press **Shift–Command–S**, or choose
@@ -639,7 +659,7 @@ For a configuration selected alone, use the import review’s **Choose…** butt
 select each referenced certificate or key. Review then Import, or Cancel to leave
 the draft unchanged. Supply a username/password when required, and a private-key
 passphrase if the client key is encrypted. Give the profile a name and Save. In a saved
-SSH, RDP or VNC connection, choose that VPN under **Connect via**.
+SSH, RDP, VNC, FTP or FTPS connection, choose that VPN under **Connect via**.
 
 Sessions using one VPN profile share its tunnel. Only Farcast traffic uses it;
 macOS networking stays unchanged. Disconnect its sessions before changing the

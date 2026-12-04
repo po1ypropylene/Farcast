@@ -5,6 +5,10 @@ assigned only when a separate release request is made.
 
 ## Unreleased
 
+- Open FTP and FTPS connections in the same two-pane Files browser as SFTP. Connect directly or route control and passive data connections through WireGuard or OpenVPN.
+- FTPS requires a trusted certificate and uses explicit TLS by default or implicit TLS on port 990. Plain FTP sends credentials and files unencrypted. For moves between the Mac and an FTP server, copy first and delete separately.
+- Keep the desktop attached when returning a popped-out session to the workspace.
+
 ## 2.11.1 — 2026-11-30
 
 - Change a saved connection between SSH, RDP and VNC. The editor restores each protocol’s port and sign-in details when you switch back before saving, including the SSH authentication method and private key.

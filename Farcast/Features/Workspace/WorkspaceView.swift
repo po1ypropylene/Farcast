@@ -167,7 +167,7 @@ struct WorkspaceView: View {
                     ToolbarSpacer(.fixed, placement: .primaryAction)
                     ToolbarItemGroup(placement: .primaryAction) {
                         if let session = workspace.selectedSession {
-                            if session.profile.kind != .ssh {
+                            if session.profile.kind.isDesktop {
                                 SessionFullScreenButton(session: session)
                             } else {
                                 Button {
@@ -392,6 +392,8 @@ struct WorkspaceView: View {
         Button("New SSH Connection") { create(.ssh) }
         Button("New RDP Connection") { create(.rdp) }
         Button("New VNC Connection") { create(.vnc) }
+        Button("New FTP Connection") { create(.ftp) }
+        Button("New FTPS Connection") { create(.ftps) }
         Divider()
         Button("VPN Connections…") { workspace.showWireGuard = true }
         Button("Import from ~/.ssh/config…") { chooseSSHConfig() }
@@ -507,6 +509,10 @@ struct WorkspaceView: View {
                             launchCard(
                                 "New VNC connection", subtitle: "Control a VNC server.", kind: .vnc, color: .orange
                             ) { create(.vnc) }
+                            launchCard(
+                                "New file connection", subtitle: "Transfer files with FTP or FTPS.", kind: .ftps,
+                                color: .blue
+                            ) { create(.ftps) }
                         }.fixedSize(horizontal: false, vertical: true)
                     }
                     HStack(alignment: .top, spacing: 8) {
@@ -514,7 +520,7 @@ struct WorkspaceView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(
                                 storageController.credentialPrivacyDescription
-                                    + " Server identities are checked before sign-in.")
+                                    + " Plain FTP sends credentials without encryption.")
                             Button("Storage settings…") {
                                 UserDefaults.standard.set("storage", forKey: "settings.selectedTab")
                                 openSettings()

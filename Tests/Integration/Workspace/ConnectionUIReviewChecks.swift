@@ -449,6 +449,11 @@ private struct TunnelFormHost: View {
             return String(describing: attribute(field, "accessibilityValue")!)
         }
         precondition(labels().contains("fixture-ed25519"))
+        for kind in [RemoteProtocol.ftp, .ftps] {
+            chooseProtocol(kind)
+            precondition(displayedPort() == "21" && labels().contains("Password"))
+            precondition(labels().contains("Connect via") && !labels().contains("Terminal"))
+        }
         chooseProtocol(.rdp)
         precondition(displayedPort() == "3389" && labels().contains("Save & Reconnect"))
         precondition(labels().contains("Password") && !labels().contains("fixture-ed25519"))

@@ -129,7 +129,7 @@ private struct SessionMenuItems: View {
             .disabled(!session.showsTerminalTools)
             Divider()
             Button("Send Ctrl+Alt+Delete") { session.controlAltDelete() }.disabled(
-                session.profile.kind == .ssh
+                !session.profile.kind.isDesktop
                     || session.state != .connected)
             Button("Paste Text from Clipboard") { session.pasteTextFromClipboard() }
                 .disabled(
@@ -140,7 +140,7 @@ private struct SessionMenuItems: View {
             Divider()
             Button("Full Screen") { workspace.toggleSessionFullScreen() }
                 .keyboardShortcut("f", modifiers: [.command, .control]).disabled(
-                    session.profile.kind != .ssh && session.state != .connected)
+                    session.profile.kind.isDesktop && session.state != .connected)
             Button(workspace.focusedDetachedSlot == nil ? "Pop Out Session" : "Return to Workspace") {
                 workspace.popOutActiveSession()
             }

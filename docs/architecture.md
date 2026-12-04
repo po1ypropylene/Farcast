@@ -5,7 +5,7 @@
 Farcast is a native SwiftUI app for macOS 27+ and arm64 only. Xcode,
 Package.swift and native builds share that minimum. SwiftData stores metadata;
 Security.framework provides Keychain and certificate trust. SwiftTerm handles
-terminal emulation, libssh2 SSH/SFTP, FreeRDP/WinPR RDP/NLA/channels, OpenSSL native
+terminal emulation, libssh2 SSH/SFTP, system libcurl FTP/FTPS, FreeRDP/WinPR RDP/NLA/channels, OpenSSL native
 cryptography, Metal desktop frames, and WireGuard/OpenVPN with gVisor private session transport.
 Farcast's original source is MIT-licensed in LICENSE. Dependency pins, checksums
 and separate licenses live in the build scripts, Go manifests and ThirdParty.
@@ -36,12 +36,13 @@ the preparation script so changed pins or flags require rebuilding.
 | Shared/Testing | Bounded, redacted test-document decoding |
 | Features/Workspace | Sidebar, overview, tabs, coordination and shared controls |
 | Features/Connections | Profile editor, explicit key picker, import preview |
-| Features/Sessions | Lifecycle, prompts, panes, diagnostics and SFTP controller |
+| Features/Sessions | Lifecycle, prompts, panes, diagnostics and shared Files controller |
 | Features/Settings | Appearance and tab restoration |
 | Features/WireGuard | Shared VPN profile library, transport leases and packaged helper probe |
 | Protocols/SSH | Persistent terminal view/delegate |
 | Protocols/RDP | Metal view, scrolling, input and latest-frame mailbox |
 | Native/SSH, Native/RDP, Native/VNC | Independently written Objective-C protocol adapters |
+| Native/FTP | Swift file worker and Objective-C libcurl transport |
 | Native/Transport | Shared authenticated WireGuard socket handshake and redacted diagnostics |
 | Networking/VPN | Shared Go helper and gVisor stack with WireGuard and OpenVPN engines |
 | Networking/OpenVPN | Independently written C++ OpenVPN Core adapter and private packet bridge |
@@ -112,6 +113,9 @@ at its existing index. Background reconnect retains the selected tab. Ad hoc/del
 profiles retain their snapshot. Only persistent tabs enter restoration preferences;
 restored tabs remain disconnected. Dragging inserts a tab before its destination.
 
+Only a mounted desktop viewport in the current presentation slot can attach the
+persistent desktop. This prevents late SwiftUI updates to a retired host from
+reclaiming the view after a pop-out returns to the workspace.
 Connection Details opens as a trailing overlay by default, preserving the session viewport.
 A persistent workspace pin preference reserves 301 points only while details are
 visible, allowing the existing opt-in RDP resize path to follow the reduced viewport.
@@ -363,7 +367,7 @@ marked tabs and a clickable issue-count footer that reaches the invalid field.
 Tunnel navigation reveals the laid-out native card before focusing its invalid
 field, including near the end of the 16-tunnel list.
 Edit clears automatic text selection; New focuses Address and Quick Connect focuses
-its compact address input. Quick Connect parses explicit user@host:port and SSH/RDP/VNC URLs without accepting passwords.
+its compact address input. Quick Connect parses explicit user@host:port and SSH/RDP/VNC/FTP/FTPS URLs without accepting passwords.
 
 
 Session navigation uses rounded 28-point tabs with close buttons; secondary tools
@@ -801,6 +805,22 @@ Listing requires FILE_LIST_DIRECTORY/read access. Network round trips still boun
 large-folder throughput; streaming is not a claim of comparative server speed.
 Windows policy may disable device redirection independently of clipboard sharing. Writable exports directly modify the selected Mac files.
 
+## FTP and FTPS
+
+File-only sessions use the existing Files view and controller. RemoteFileClient
+shares navigation, file jobs, conflicts and progress with SSH. FTPClient serializes
+operations on a worker using a reusable system libcurl handle. FTPS requires TLS
+on control and passive data sockets with normal certificate and hostname checks.
+Downloads and uploads stage beside their destination before rename. FTP cannot
+verify a cross-system move with the SSH source checks, so deletion stays explicit.
+
+FTP opts into a multi-socket VPN lease. Each loopback socket authenticates with
+the lease token and supplies a two-byte network-order port. The helper resolves
+the configured host and keeps subsequent sockets on the first connected address.
+libcurl retains the original TLS name and ignores server-supplied PASV addresses.
+Other protocols retain the single-socket handshake. Both VPN engines share this
+lease implementation.
+
 ## Shared SSH and SFTP
 
 SSH interactive pumps, transfer chunks and recursive items drain nested autorelease
@@ -1071,7 +1091,7 @@ See [WireGuard](wireguard.md) and [packaging](packaging.md) for lifecycle/sandbo
 any protocol adapter. `Workspace.wireGuardSettings` owns metadata/key lookup, using
 the same injectable credential provider as ordinary connection credentials.
 The profile ID selects the existing process-wide `WireGuardTransport` registry;
-SSH, RDP and VNC acquire independent destination/token leases on one helper/device.
+SSH, RDP, VNC, FTP and FTPS acquire independent destination/token leases on one helper/device.
 Disconnect releases only that lease; the final lease stops the helper. Helper exit
 fails every active lease and interrupts all adapters. Generation guards reject
 late startup/status callbacks, and app shutdown drains native workers and helpers.

@@ -36,7 +36,7 @@ struct SFTPView: View {
             }
             Divider()
             HStack(spacing: 12) {
-                RsyncControls(controller: controller, profileID: profileID)
+                if controller.ftpName == nil { RsyncControls(controller: controller, profileID: profileID) }
                 if controller.busy {
                     if let progress = controller.progress {
                         ProgressView(value: progress).frame(width: 100)
@@ -63,7 +63,7 @@ struct SFTPView: View {
                 if controller.busy {
                     Button("Cancel") { controller.cancel() }
                         .disabled(controller.cancelling)
-                        .help("Stops file work and keeps the SSH connection open.")
+                        .help("Stop the current file operation.")
                 }
                 Picker("Overwrite policy", selection: $controller.overwritePolicy) {
                     Text("Ask before overwriting files").tag("ask")

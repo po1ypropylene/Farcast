@@ -19,7 +19,9 @@ struct SessionPane: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                if let terminal = session.terminal {
+                if session.profile.kind.isFTP {
+                    if session.state == .connected { filesView }
+                } else if let terminal = session.terminal {
                     VStack(spacing: 0) {
                         HStack {
                             HStack(spacing: 20) {
@@ -67,10 +69,16 @@ struct SessionPane: View {
                         Button("Exit Full Screen") { session.exitFullScreen() }
                     }
                 } else if let desktop = session.desktop {
-                    DesktopSurface(view: desktop, canAttach: { workspace.presents(session, in: detachedSlot) })
-                        .opacity(session.state == .connected || session.hasScreenshotContent ? 1 : 0)
-                        .allowsHitTesting(session.state == .connected)
-                        .accessibilityHidden(session.state != .connected)
+                    DesktopSurface(
+                        view: desktop,
+                        canAttach: { [weak workspace, weak session, detachedSlot] in
+                            guard let workspace, let session else { return false }
+                            return workspace.presents(session, in: detachedSlot)
+                        }
+                    )
+                    .opacity(session.state == .connected || session.hasScreenshotContent ? 1 : 0)
+                    .allowsHitTesting(session.state == .connected)
+                    .accessibilityHidden(session.state != .connected)
                 }
                 if session.state != .connected {
                     VStack(spacing: 16) {
@@ -143,7 +151,7 @@ struct SessionPane: View {
                         .help(session.clipboardMessage)
                         .accessibilityLabel("File clipboard: \(session.clipboardMessage)")
                 }
-                if session.profile.kind != .ssh {
+                if session.profile.kind.isDesktop {
                     if !session.displayMessage.isEmpty {
                         Text(session.displayMessage).lineLimit(1).help(session.displayMessage)
                             .accessibilityLabel("Display: \(session.displayMessage)")

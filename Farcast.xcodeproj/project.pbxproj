@@ -298,6 +298,7 @@
 				LM_SKIP_METADATA_EXTRACTION = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lcurl",
 					"-lssh2",
 					"-lfreerdp3",
 					"-lfreerdp-client3",
@@ -367,6 +368,7 @@
 				LM_SKIP_METADATA_EXTRACTION = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lcurl",
 					"-lssh2",
 					"-lfreerdp3",
 					"-lfreerdp-client3",

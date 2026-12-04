@@ -20,6 +20,7 @@ final class WireGuardTransport: @unchecked Sendable {
     }
     private struct Request: Encodable {
         var openVPN: OpenVPNSecret? = nil
+        var ftp = false
         var command = "open"
         let configuration: WireGuardConfiguration
         let privateKey: String
@@ -104,6 +105,7 @@ final class WireGuardTransport: @unchecked Sendable {
     }
     func start(
         id: UUID, configuration: WireGuardConfiguration, credential: ConnectionCredential, host: String, port: Int,
+        ftp: Bool = false,
         onExit: @escaping @Sendable () -> Void
     ) throws -> (port: Int, token: String) {
         let privateKey = credential.wireGuardPrivateKey ?? ""
@@ -170,7 +172,7 @@ final class WireGuardTransport: @unchecked Sendable {
                 ? OpenVPNSecret(
                     profile: credential.openVPNProfile ?? "", username: credential.openVPNUsername ?? "",
                     password: credential.password, passphrase: credential.openVPNPassphrase ?? "") : nil,
-            configuration: configuration, privateKey: privateKey,
+            ftp: ftp, configuration: configuration, privateKey: privateKey,
             presharedKey: credential.wireGuardPresharedKey ?? "", host: host, port: port, token: token)
         var receivedReady = false
         do {

@@ -43,12 +43,16 @@ static inline double FCWireGuardSocketTime(void) {
 
 // Worker-only, bounded and cancellable. No SSH/TLS bytes are sent until the helper
 // authenticates the token and confirms that its encrypted destination is open.
-static inline BOOL FCWireGuardAuthenticateSocket(int fd, NSString *token, BOOL (^cancelled)(void), NSString **failure) {
+static inline BOOL FCWireGuardAuthenticatePort(int fd, NSString *token, uint16_t port, BOOL (^cancelled)(void),
+                                               NSString **failure) {
     *failure = FCWireGuardSocketFailure(0);
     if (fd < 0 || token.length != 64)
         return NO;
-    unsigned char bytes[32];
-    for (NSUInteger i = 0; i < sizeof(bytes); i++) {
+    unsigned char bytes[34];
+    size_t length = port ? 34 : 32;
+    bytes[32] = port >> 8;
+    bytes[33] = port & 255;
+    for (NSUInteger i = 0; i < 32; i++) {
         int high = FCWireGuardHexDigit([token characterAtIndex:i * 2]);
         int low = FCWireGuardHexDigit([token characterAtIndex:i * 2 + 1]);
         if (high < 0 || low < 0)
@@ -60,7 +64,7 @@ static inline BOOL FCWireGuardAuthenticateSocket(int fd, NSString *token, BOOL (
     double deadline = FCWireGuardSocketTime() + 30;
     size_t sent = 0;
     while (!cancelled() && FCWireGuardSocketTime() < deadline) {
-        BOOL writing = sent < sizeof(bytes);
+        BOOL writing = sent < length;
         struct pollfd pending = {fd, writing ? POLLOUT : POLLIN, 0};
         int ready = poll(&pending, 1, 100);
         if (ready == 0 || (ready < 0 && errno == EINTR))
@@ -69,7 +73,7 @@ static inline BOOL FCWireGuardAuthenticateSocket(int fd, NSString *token, BOOL (
             return NO;
         unsigned char reply = 0;
         ssize_t count =
-            writing ? send(fd, bytes + sent, sizeof(bytes) - sent, MSG_DONTWAIT) : recv(fd, &reply, 1, MSG_DONTWAIT);
+            writing ? send(fd, bytes + sent, length - sent, MSG_DONTWAIT) : recv(fd, &reply, 1, MSG_DONTWAIT);
         if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
             continue;
         if (count <= 0)
@@ -86,4 +90,8 @@ static inline BOOL FCWireGuardAuthenticateSocket(int fd, NSString *token, BOOL (
         }
     }
     return NO;
+}
+
+static inline BOOL FCWireGuardAuthenticateSocket(int fd, NSString *token, BOOL (^cancelled)(void), NSString **failure) {
+    return FCWireGuardAuthenticatePort(fd, token, 0, cancelled, failure);
 }

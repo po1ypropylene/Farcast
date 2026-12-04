@@ -81,7 +81,7 @@ private struct DetachedSessionToolbar: View {
             Divider().frame(height: 16).padding(.horizontal, 4)
             ScreenshotToolbarButton(session: session)
             Divider().frame(height: 16).padding(.horizontal, 4)
-            if session.profile.kind != .ssh {
+            if session.profile.kind.isDesktop {
                 SessionFullScreenButton(session: session)
             } else {
                 IconActionButton(title: "Full Screen (⌃⌘F)", symbol: "arrow.up.left.and.arrow.down.right") {

@@ -29,6 +29,6 @@ struct QuickConnectAddress {
 enum QuickConnectAddressError: LocalizedError {
     case invalid
     var errorDescription: String? {
-        "Use user@host:port or an ssh://, rdp:// or vnc:// address. Enter passwords in the Password field."
+        "Use user@host:port or an ssh://, rdp://, vnc://, ftp:// or ftps:// address. Enter passwords in the Password field."
     }
 }
