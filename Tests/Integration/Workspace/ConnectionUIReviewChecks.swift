@@ -84,6 +84,15 @@ private struct TunnelFormHost: View {
                 attribute($0, "accessibilityLabel") as? String ?? attribute($0, "accessibilityValue") as? String
             }
         }
+        func frame(_ label: String) -> NSRect {
+            let node = nodes(window).first {
+                attribute($0, "accessibilityLabel") as? String == label
+                    || attribute($0, "accessibilityValue") as? String == label
+            }!
+            let selector = NSSelectorFromString("accessibilityFrame")
+            typealias Frame = @convention(c) (AnyObject, Selector) -> NSRect
+            return unsafeBitCast(node.method(for: selector), to: Frame.self)(node, selector)
+        }
         func press(_ label: String, at line: Int = #line) {
             guard let button = nodes(window).first(where: { attribute($0, "accessibilityLabel") as? String == label })
             else {
@@ -187,6 +196,24 @@ private struct TunnelFormHost: View {
         print(
             "PASS new connection opens quietly; skipping Address or Save reveals inline hostname validation in light/dark"
         )
+        var vncDraft = ConnectionDraft()
+        vncDraft.kind = .vnc
+        window.contentView = NSHostingView(
+            rootView: ConnectionEditor(
+                workspace: workspace,
+                request: EditorRequest(draft: vncDraft, mode: .create), loadCredential: { _ in nil }
+            )
+            .modelContainer(container))
+        settle()
+        let classicCaption =
+            "Classic VNC uses the first 8 Latin-1 password bytes and does not encrypt the desktop. Use WireGuard on untrusted networks. VeNCrypt X509 modes use verified TLS."
+        let macCaption =
+            "Use a Mac account username and password. One virtual display may blank the Mac’s physical display while connected."
+        precondition(frame(classicCaption).height > 32, "Classic VNC guidance needs more than two lines")
+        press("Remote desktop is a Mac")
+        precondition(frame(macCaption).height > 32, "Mac VNC guidance needs more than two lines")
+        try snapshot("mac-vnc-guidance")
+        print("PASS switching VNC modes gives the guidance room to wrap")
         window.contentView = NSHostingView(
             rootView: ConnectionEditor(
                 workspace: workspace,
@@ -251,22 +278,12 @@ private struct TunnelFormHost: View {
         press("Compress data during rsync transfers")
         press("General")
         press("Save")
-        let destination = nodes(window).first { attribute($0, "accessibilityLabel") as? String == "Destination host" }!
-        let selector = NSSelectorFromString("accessibilityFrame")
-        typealias Frame = @convention(c) (AnyObject, Selector) -> NSRect
-        let rectangle = unsafeBitCast(destination.method(for: selector), to: Frame.self)(destination, selector)
+        let rectangle = frame("Destination host")
         try snapshot("long-tunnel-validation")
         precondition(
             rectangle.height > 0 && rectangle.minY >= window.frame.minY && rectangle.maxY <= window.frame.maxY,
             "Validation must reveal the invalid field in a long tunnel list")
         print("PASS validation scrolls to the invalid tunnel in a 16-rule editor")
-        func frame(_ label: String) -> NSRect {
-            let node = nodes(window).first {
-                attribute($0, "accessibilityLabel") as? String == label
-                    || attribute($0, "accessibilityValue") as? String == label
-            }!
-            return unsafeBitCast(node.method(for: selector), to: Frame.self)(node, selector)
-        }
         var stoppedRule = SSHForwardingRule(kind: .socks)
         stoppedRule.enabled = false
         var savedDraft = ConnectionDraft()

@@ -18,9 +18,9 @@ struct OpenVPNImportReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Import OpenVPN Configuration").font(.title2)
-            Text(filename).foregroundStyle(.secondary).lineLimit(2)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    Text(filename).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if document.isTAP {
                         Label(OpenVPNError.tapUnsupported.localizedDescription, systemImage: "exclamationmark.triangle")
                             .fixedSize(horizontal: false, vertical: true)

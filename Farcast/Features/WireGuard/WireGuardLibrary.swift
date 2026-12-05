@@ -276,7 +276,7 @@ struct WireGuardLibrary: View {
                                 : draft.configuration.isOpenVPN
                                     ? "Drop an OpenVPN ZIP, folder, .ovpn or .conf here" : "Drop a .conf file here")
                     )
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     if draft.configuration.isOpenVPN,
                         let parsed = try? OpenVPNImport.parse(Data(draft.openVPNProfile.utf8))
                     {

@@ -49,7 +49,7 @@ struct SFTPView: View {
                 if let notice = controller.fallbackNotice {
                     Text(notice).lineLimit(1).help(notice)
                 } else if controller.busy || !controller.message.hasSuffix(" server items") {
-                    Text(controller.message).lineLimit(1)
+                    Text(controller.message).lineLimit(1).help(controller.message)
                 }
                 Spacer()
                 TimelineView(.periodic(from: .now, by: 1)) { _ in

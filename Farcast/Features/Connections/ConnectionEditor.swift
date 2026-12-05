@@ -310,9 +310,7 @@ struct ConnectionEditor: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Save credentials on this Mac", isOn: $remember)
                     Text(storageInfo.text)
-                        .font(.callout).foregroundStyle(storageInfo.warning ? Color.orange : Color.secondary).lineLimit(
-                            2
-                        )
+                        .font(.callout).foregroundStyle(storageInfo.warning ? Color.orange : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .help(
                             CredentialStore.savingDescription
@@ -666,9 +664,10 @@ struct ConnectionEditor: View {
                             }.buttonStyle(.borderless).help("Remove \(folder.name)")
                                 .accessibilityLabel("Remove redirected folder \(folder.name)")
                         }
-                        Text(RDPFolderPicker.displayPath(for: folder))
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                            .accessibilityLabel("Local folder: \(RDPFolderPicker.displayPath(for: folder))")
+                        let path = RDPFolderPicker.displayPath(for: folder)
+                        Text(path).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel("Local folder: \(path)")
                         if let message = folder.validationMessage {
                             Text(message).font(.caption).foregroundStyle(.red)
                         }
@@ -781,7 +780,7 @@ struct ConnectionEditor: View {
         }
     }
     private func caption(_ text: String) -> some View {
-        Text(text).font(.callout).foregroundStyle(.secondary).lineLimit(2).help(text)
+        Text(text).font(.callout).foregroundStyle(.secondary).help(text)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, Self.labelWidth + Self.columnGap)
             .padding(.horizontal, 12)

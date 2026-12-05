@@ -5,6 +5,8 @@ assigned only when a separate release request is made.
 
 ## Unreleased
 
+- Show full connection-editor descriptions, including Mac VNC guidance, and let long shared-folder paths and VPN import filenames wrap. Reveal clipped file-transfer status messages on hover.
+
 ## 2.12.0 — 2026-12-04
 
 - Choose **FTP/FTPS** in the connection editor. **Use TLS (FTPS)** starts enabled for new connections. Switching it keeps the port and sign-in details.
