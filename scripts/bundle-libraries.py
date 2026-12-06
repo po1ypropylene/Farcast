@@ -72,6 +72,23 @@ bridge_signing = ['com.peterpo.farcast.rsync' if value == 'com.peterpo.farcast.w
 subprocess.run(bridge_signing + ['--entitlements', str(helper_entitlements), str(bridge)], check=True)
 shutil.copyfile(project_root / 'LICENSE', resources / 'LICENSE')
 shutil.copyfile(project_root / 'CHANGELOG.md', resources / 'CHANGELOG.md')
+# Embed only the installer service. Farcast already has outgoing network access.
+sparkle = frameworks / 'Sparkle.framework'
+if sparkle.exists():
+    shutil.rmtree(sparkle)
+subprocess.run(['ditto', '--arch', 'arm64', str(project_root / '.dependencies/sparkle/Sparkle.framework'),
+                str(sparkle)], check=True)
+version = sparkle / 'Versions/B'
+shutil.rmtree(version / 'XPCServices/Downloader.xpc')
+for name in ('Headers', 'PrivateHeaders', 'Modules'):
+    (sparkle / name).unlink()
+    shutil.rmtree(version / name)
+sparkle_signing = ['codesign', '--force', '--sign', identity, '--timestamp=none']
+if identity != '-':
+    sparkle_signing += ['--options', 'runtime']
+for component in (version / 'XPCServices/Installer.xpc', version / 'Autoupdate', version / 'Updater.app', sparkle):
+    subprocess.run(sparkle_signing + [str(component)], check=True)
+
 license_root = project_root / 'ThirdParty'
 if license_root.exists():
     bundled_licenses = resources / 'ThirdParty'

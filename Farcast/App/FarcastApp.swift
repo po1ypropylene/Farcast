@@ -5,6 +5,7 @@ import SwiftUI
 @main struct FarcastApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var workspace = Workspace()
+    @StateObject private var updates = SoftwareUpdates()
     @AppStorage("appearance") private var appearance = "System"
     init() {
         if ProcessInfo.processInfo.arguments.contains("--verify-bundle-launch") {
@@ -28,11 +29,15 @@ import SwiftUI
         Window("Farcast", id: "workspace") {
             ConnectionStorageWorkspace(workspace: workspace) {
                 delegate.workspace = workspace
+                updates.start(workspace: workspace)
                 ScreenshotShortcut.install(workspace: workspace)
             }.preferredColorScheme(appearance == "Dark" ? .dark : appearance == "Light" ? .light : nil)
         }.defaultSize(width: 1280, height: 820)
             .commands {
                 SidebarCommands()
+                CommandGroup(after: .appInfo) {
+                    Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
+                }
                 CommandGroup(replacing: .newItem) {
                     Button("New Connection…") {
                         workspace.editor = EditorRequest(draft: ConnectionDraft(), mode: .create)
@@ -68,7 +73,7 @@ import SwiftUI
                         .disabled(!workspace.sessions.contains { $0.state.active })
                 }
             }
-        Settings { AppSettings() }
+        Settings { AppSettings(updateSettings: AnyView(UpdateSettings(updates: updates))) }
     }
 }
 

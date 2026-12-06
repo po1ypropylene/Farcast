@@ -4,7 +4,9 @@ import SwiftUI
 struct AppSettings: View {
     let storageController: ConnectionStorageController
     @StateObject private var storageDraft: ConnectionStorageDraft
-    init(storageController: ConnectionStorageController? = nil) {
+    private let updateSettings: AnyView?
+    init(storageController: ConnectionStorageController? = nil, updateSettings: AnyView? = nil) {
+        self.updateSettings = updateSettings
         let controller = storageController ?? .shared
         self.storageController = controller
         _storageDraft = StateObject(wrappedValue: ConnectionStorageDraft(controller: controller))
@@ -117,6 +119,7 @@ struct AppSettings: View {
                     )
                 }
             }
+            updateSettings
             FormSection(title: "About") {
                 ViewThatFits(in: .horizontal) {
                     Grid(

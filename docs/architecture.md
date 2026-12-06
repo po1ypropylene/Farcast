@@ -6,6 +6,10 @@ The main-actor workspace owns each RemoteSession, its connection draft snapshot 
 
 Each native adapter owns its protocol handles on its worker. Deliver UI updates on the main actor. SSH terminal output uses backpressure. Desktop producers publish the latest frame to a bounded mailbox so rendering cannot accumulate stale frames. Immutable snapshots also supply screenshots. Keep conversion and file writes off the main actor.
 
+## Application updates
+
+One app-scoped Sparkle controller checks the public GitHub latest-release feed. Sparkle compares integer bundle builds and verifies Ed25519 signatures on the feed and archive. Its installer XPC service uses the two bundle-specific Mach lookup exceptions. Farcast downloads through its existing network entitlement. A requested relaunch waits for active workspace sessions, tunnels and file work, then uses normal application shutdown.
+
 ## Persistence and trust
 
 SwiftData stores profile, folder and VPN metadata. Preserve entity names, UUIDs and optional-field defaults when migrating. In particular, both VPN engines use the existing SavedWireGuard identity and wireGuardID relationship. Resolve credentials through the active library’s credential store. Keep passwords, private keys and imported OpenVPN configuration out of metadata, previews and diagnostics.

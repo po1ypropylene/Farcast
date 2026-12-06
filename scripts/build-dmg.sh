@@ -4,11 +4,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ "${1:-}" == --help && $# == 1 ]]; then
-  printf 'Usage: scripts/build-dmg.sh\nRun scripts/build.sh and finish app verification first. Packaging never rebuilds. Outputs a verified DMG and SHA256 file in .build/releases.\nLocal builds use pinned certificate-backed signing and not notarized. Nothing is committed or uploaded.\n'
+  printf 'Usage: scripts/build-dmg.sh [--dmg-only]\nRun scripts/build.sh and finish app verification first. Packaging never rebuilds. Outputs a verified DMG and SHA256 file plus signed appcast.xml by default in .build/releases.\nLocal builds use pinned certificate-backed signing and not notarized. Nothing is committed or uploaded.\n'
   exit 0
 fi
+sign_feed=1
+if [[ "${1:-}" == --dmg-only ]]; then
+  sign_feed=0
+  shift
+fi
 if [[ $# != 0 ]]; then
-  printf 'Usage: scripts/build-dmg.sh [--help]\n' >&2
+  printf 'Usage: scripts/build-dmg.sh [--dmg-only] [--help]\n' >&2
   exit 1
 fi
 
@@ -77,12 +82,22 @@ cmp LICENSE "$work/mount/LICENSE"
 diskutil eject "$work/mount" >/dev/null
 mounted=0
 
+if [[ "$sign_feed" == 1 ]]; then
+  python3 scripts/sign-appcast.py "$app" "$work/$release_name.dmg"
+fi
+
 # Replace only this version/build's generated artifacts after all checks pass.
 mv -f "$work/$release_name.dmg" ".build/releases/$release_name.dmg"
 (
   cd .build/releases
   shasum -a 256 "$release_name.dmg" > "$release_name.dmg.sha256"
 )
+if [[ "$sign_feed" == 1 ]]; then
+  mv -f "$work/appcast.xml" .build/releases/appcast.xml
+  printf 'Signed feed: %s/.build/releases/appcast.xml\n' "$PWD"
+else
+  printf 'DMG only. Any existing appcast.xml belongs to a previous package.\n'
+fi
 printf 'DMG: %s/.build/releases/%s.dmg\nSHA256: %s/.build/releases/%s.dmg.sha256\n' \
   "$PWD" "$release_name" "$PWD" "$release_name"
 printf 'Local development build; not notarized. Nothing committed or uploaded.\n'

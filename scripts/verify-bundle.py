@@ -38,6 +38,15 @@ command('codesign', '--verify', '--deep', '--strict', str(app))
 app_signing, app_team = signing(executable)
 if 'Signature=adhoc' in app_signing and '(runtime)' in app_signing:
     raise SystemExit('Ad-hoc signing with hardened runtime rejects the bundled libraries. Use scripts/build.sh.')
+sparkle = app / 'Contents/Frameworks/Sparkle.framework'
+for component in ('Sparkle', 'Autoupdate', 'Updater.app/Contents/MacOS/Updater',
+                  'XPCServices/Installer.xpc/Contents/MacOS/Installer'):
+    path = sparkle / component
+    if command('lipo', '-archs', str(path)).strip() != 'arm64' or signing(path)[1] != app_team:
+        raise SystemExit(f'Incorrect Sparkle architecture or signing team: {component}')
+for key, expected in plistlib.loads((project_root / 'Configuration/Info.plist').read_bytes()).items():
+    if info.get(key) != expected:
+        raise SystemExit(f'Incorrect bundle setting: {key}')
 binaries = list((app / 'Contents/MacOS').iterdir()) + libraries
 for binary in binaries:
     if not binary.is_file():
@@ -62,6 +71,8 @@ for binary in binaries:
         dependency = line.strip().split(' (compatibility')[0]
         if dependency.startswith(('/System/', '/usr/lib/')):
             continue
+        if dependency == '@rpath/Sparkle.framework/Versions/B/Sparkle':
+            continue
         if dependency.startswith('@rpath/') and any((app / folder / Path(dependency).name).exists() for folder in ['Contents/Frameworks', 'Contents/MacOS']):
             continue
         raise SystemExit(f'{binary.name} has an unresolved dependency: {dependency}')
@@ -73,6 +84,9 @@ if not all(parent_rights.get(key) is True for key in ['com.apple.security.app-sa
         'com.apple.security.network.client', 'com.apple.security.network.server',
         'com.apple.security.files.user-selected.read-write', 'com.apple.security.files.bookmarks.app-scope']):
     raise SystemExit('App must retain App Sandbox, network rights and selected-file/bookmark access.')
+if set(parent_rights.get('com.apple.security.temporary-exception.mach-lookup.global-name', [])) != {
+        info['CFBundleIdentifier'] + suffix for suffix in ('-spks', '-spki')}:
+    raise SystemExit('Missing Sparkle installer access.')
 helper_rights = entitlements(app / 'Contents/MacOS/FarcastWireGuard')
 if 'Identifier=com.peterpo.farcast.wireguard' not in signing(app / 'Contents/MacOS/FarcastWireGuard')[0].splitlines():
     raise SystemExit('The embedded helper must use the lowercase Farcast signing identity.')

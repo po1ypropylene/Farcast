@@ -8,6 +8,12 @@ Renew in **Xcode → Settings → Accounts → Manage Certificates**. Check publ
 
 Only an explicitly requested scratch build uses `FARCAST_SIGNING_IDENTITY=-`. Its changing code hash can trigger Keychain prompts. Combining ad-hoc signing and hardened runtime causes library validation to reject bundled dylibs. Distribution requires Developer ID signing, hardened runtime and notarization. Preserve App Sandbox and library validation.
 
+## Update signing
+
+The release Mac keeps the Sparkle Ed25519 private key in the login Keychain under account `com.peterpo.farcast`. Keep a secure backup and retain it across Mac changes. Only the public key belongs in `Configuration/Info.plist`. Restore the matching key on a replacement Mac. Follow Sparkle’s key rotation procedure before changing the embedded key.
+
+The build verifies the pinned Sparkle archive, embeds the arm64 framework and signs its nested installer components. Packaging checks the public key, signs and verifies the final image bytes and signs and verifies the feed before moving it into releases. Keep the image unchanged after this step, including any notarization stapling. Apple distribution signing and notarization remain separate requirements. [Publication steps](development.md#publish-a-github-update)
+
 ## Bundle and entitlements
 
 - Recreate the generated Release app before signing. Replacing libraries in an already sealed bundle can leave invalid resources. Bundle the entire dylib closure in Contents/Frameworks with relocated load paths.

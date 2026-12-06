@@ -2,6 +2,12 @@
 
 [Install Farcast](../README.md#install) on an Apple silicon Mac running macOS 27 or later.
 
+## Update Farcast
+
+Install the first update-capable version manually in Applications. Choose **Farcast → Check for Updates…** at any time. **Settings → General → Software Update** shows the last check and controls daily checks and optional automatic downloads. Checks contact GitHub while Farcast runs.
+
+Review the release notes and choose when to install. If a restart is pending, finish transfers and disconnect active sessions, including detached sessions. Farcast can restart as soon as they finish.
+
 ## Connect
 
 Press **⌘N** for a saved connection or **⌘K** for Quick Connect. Choose SSH, RDP, VNC or FTP/FTPS, enter the server address and sign-in details, then connect. SSH accepts passwords, imported private keys and interactive prompts. Compare any unfamiliar host key or certificate fingerprint with one supplied by your administrator before trusting it.

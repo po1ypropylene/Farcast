@@ -34,6 +34,14 @@ open ".build/Xcode/Build/Products/Release/Farcast.app"
 
 Test the warning-free Release app, then run `scripts/build-dmg.sh` once. It packages and verifies the existing bundle. The DMG and checksum are under `.build/releases`. From that directory run `shasum -a 256 -c <filename>.dmg.sha256`. See [packaging](packaging.md) for signing and mounted-image checks.
 
+### Publish a GitHub update
+
+Use the release version as the GitHub tag (for example `2.13.0`). For a different tag, set `FARCAST_RELEASE_TAG` when running `scripts/build-dmg.sh`. The script prints the exact download URL. It reads the Unreleased notes for development packages and the matching version section after release promotion.
+
+Attach the exact versioned DMG and the accompanying `appcast.xml` from the same packaging run to the GitHub release. The checksum is optional. Keep both filenames, publish as the latest stable release and verify **Check for Updates…** from an older update-capable installation. Each packaging run replaces the local feed. Editing the XML or changing the DMG requires signing again. Existing installations need one manual upgrade to get the updater.
+
+Contributors without the project update key can package locally with `scripts/build-dmg.sh --dmg-only`. This skips feed generation. See [signing](packaging.md) before distribution.
+
 ## Moving a checkout
 
 After relocating the checkout, discard `.build`, `.dependencies/build`, `.dependencies/rdp-fixture` and `Vendor/Native`, then rebuild. Native build trees/install prefixes retain absolute paths. Recreate the test venv at its new location; virtual environments are not relocatable. Preserve `.local-testing`. Source checkouts and package/module downloads can remain.

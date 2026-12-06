@@ -11,6 +11,7 @@ below. Redistributed builds must retain both Farcast's license and these notices
 | FreeRDP / WinPR | 3.33.1 | Apache-2.0 | https://github.com/FreeRDP/FreeRDP |
 | libssh2 | master `dd1546700d0ed8ff7138bc1ccc288286fb3ab2b4` (1.11.2_DEV) | BSD-3-Clause | https://github.com/libssh2/libssh2 |
 | OpenSSL | 4.1.0 | Apache-2.0 | https://github.com/openssl/openssl |
+| Sparkle | 2.10.1 | MIT and bundled notices | https://github.com/sparkle-project/Sparkle |
 | SwiftTerm | 1.99.4 | MIT | https://github.com/migueldeicaza/SwiftTerm |
 
 The adjacent files contain upstream license texts. SwiftTerm is resolved through
