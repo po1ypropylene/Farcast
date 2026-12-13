@@ -162,7 +162,12 @@ struct WorkspaceView: View {
                     }
                     ToolbarSpacer(.fixed, placement: .primaryAction)
                     ToolbarItem(placement: .primaryAction) {
-                        if let session = workspace.selectedSession { ScreenshotToolbarButton(session: session) }
+                        if let session = workspace.selectedSession {
+                            HStack(spacing: 6) {
+                                if session.profile.kind != .ssh { KeepAwakeButton(session: session).id(session.id) }
+                                ScreenshotToolbarButton(session: session)
+                            }
+                        }
                     }
                     ToolbarSpacer(.fixed, placement: .primaryAction)
                     ToolbarItemGroup(placement: .primaryAction) {

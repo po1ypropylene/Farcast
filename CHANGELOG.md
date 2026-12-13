@@ -5,6 +5,10 @@ assigned only when a separate release request is made.
 
 ## Unreleased
 
+## 2.13.0 — 2026-12-13
+
+- Keep your Mac awake for individual sessions with ⌥⌘K. Optionally keep the display on and save defaults per connection.
+
 - Check for signed updates from the Farcast menu. Settings → General controls daily checks and automatic downloads. Update restarts wait for active sessions and file transfers.
 
 - Show full connection-editor descriptions, including Mac VNC guidance, and let long shared-folder paths and VPN import filenames wrap. Reveal clipped file-transfer status messages on hover.

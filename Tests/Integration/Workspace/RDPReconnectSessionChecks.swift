@@ -67,6 +67,8 @@ private final class ControlledRDPClient: FCRDPClient {
         first.connected()
         wait { session.state == .connected }
         precondition(session.desktop?.inputEnabled == true)
+        session.setKeepAwake(true)
+        precondition(session.keepAwake)
         first.onStatus("failed", "Lost before cleanup")
         pump()
         precondition(session.state == .failed && session.desktop?.inputEnabled == false)
@@ -75,6 +77,7 @@ private final class ControlledRDPClient: FCRDPClient {
         precondition(session.latestFailure == "Lost before cleanup")
         first.onStopped?(true)
         wait { session.state == .reconnecting }
+        precondition(session.keepAwake && PowerAssertionManager.shared.isActive(sessionID: session.id))
         precondition(session.message.contains("attempt 1 of 3"))
         precondition(session.latestFailure == "Lost before cleanup", "Recovery must preserve the actual failure")
         let logCount = session.logs.count
@@ -91,10 +94,12 @@ private final class ControlledRDPClient: FCRDPClient {
         wait { session.state == .connected }
         clients.last!.lost()
         wait { session.state == .reconnecting && session.message.contains("attempt 3 of 3") }
+        precondition(session.keepAwake)
         wait(11) { clients.count == 4 }
         clients.last!.lost()
         wait { session.state == .failed && session.message.contains("after 3 attempts") }
         pump(2.2)
+        precondition(!session.keepAwake && !PowerAssertionManager.shared.isActive(sessionID: session.id))
         precondition(clients.count == 4 && workspace.sessions.first === session)
         print("PASS same-tab retry limit, flapping budget, teardown ordering and stale status rejection")
 

@@ -42,6 +42,7 @@ struct SessionPane: View {
                                 Text("Files unavailable").font(.callout).foregroundStyle(.secondary)
                             }
                             Spacer()
+                            KeepAwakeButton(session: session)
                         }.padding(.horizontal, ConnectionFormLayout.inset).background(.bar)
                         switch session.sshMode {
                         case .terminal:
@@ -135,6 +136,10 @@ struct SessionPane: View {
                     ).lineLimit(1)
                 }.buttonStyle(.plain).help("Copy host address")
                     .accessibilityLabel("Copy host address: \(session.profile.host)")
+                if session.keepAwake {
+                    Text("·")
+                    Label("Keeping awake", systemImage: "cup.and.saucer.fill").fixedSize()
+                }
                 if session.profile.wireGuardID != nil {
                     Text("·").foregroundStyle(.secondary)
                     Button {
@@ -194,5 +199,15 @@ struct SessionPane: View {
                     .vertical, 4
                 ).background(.bar)
         }.buttonStyle(.bordered).controlSize(.regular)
+            .focusedSceneValue(\.powerSession, session)
+            .overlay(alignment: .top) {
+                if let error = session.powerError {
+                    Text(error).padding(10).background(.regularMaterial, in: Capsule()).padding()
+                        .task(id: error) {
+                            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+                            session.powerError = nil
+                        }
+                }
+            }
     }
 }

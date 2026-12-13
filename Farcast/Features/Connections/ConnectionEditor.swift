@@ -223,6 +223,14 @@ struct ConnectionEditor: View {
                         )
                 }
             }
+            if request.mode != .quick {
+                section("Power") {
+                    row("") { Toggle("Keep computer awake while connected", isOn: $draft.keepAwakeOnConnect) }
+                    if draft.keepAwakeOnConnect {
+                        row("") { Toggle("Also keep display on", isOn: $draft.keepDisplayOn) }
+                    }
+                }
+            }
             if draft.kind != .ssh && fingerprint != nil { security }
         }
     }

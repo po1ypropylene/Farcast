@@ -37,6 +37,7 @@ import Foundation
             precondition(condition(), "Synthetic session check timed out.")
         }
 
+        draft.keepAwakeOnConnect = true
         workspace.connect(draft)
         let rejected = workspace.sessions[0]
         try await waitUntil { rejected.state == .failed }
@@ -73,7 +74,9 @@ import Foundation
         print("PASS production Connect Direct bypasses unavailable VPN and authenticates SSH/SFTP directly")
 
         // Closing removes the session from the workspace before its worker exits.
+        precondition(retry.keepAwake && PowerAssertionManager.shared.isActive(sessionID: retry.id))
         workspace.close(retry)
+        precondition(!retry.keepAwake && !PowerAssertionManager.shared.isActive(sessionID: retry.id))
         let pending = RemoteSession(profile: draft, workspace: workspace, persistent: false)
         workspace.sessions.append(pending)
         pending.askForCredentials()

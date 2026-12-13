@@ -28,6 +28,8 @@ import SwiftData
     var clipboard: Bool
     var rdpFolderExports: Data? = nil
     var wireGuardID: UUID? = nil
+    var keepAwakeOnConnect: Bool? = nil
+    var keepDisplayOn: Bool? = nil
     var audioPlayback: Bool = true
     var sshFileTransfer: Data? = nil
     var fileTransfer: FileTransferSettings {
@@ -65,6 +67,8 @@ import SwiftData
         clipboard = draft.clipboard
         rdpFolderExports = try? JSONEncoder().encode(draft.redirectedFolders)
         wireGuardID = draft.wireGuardID
+        keepAwakeOnConnect = draft.keepAwakeOnConnect
+        keepDisplayOn = draft.keepDisplayOn
         audioPlayback = draft.audioPlayback
         sshFileTransfer = try? JSONEncoder().encode(draft.fileTransfer)
         sshForwardingRules = try? JSONEncoder().encode(draft.forwardingRules)
@@ -113,6 +117,8 @@ import SwiftData
         clipboard = draft.clipboard
         rdpFolderExports = try? JSONEncoder().encode(draft.redirectedFolders)
         wireGuardID = draft.wireGuardID
+        keepAwakeOnConnect = draft.keepAwakeOnConnect
+        keepDisplayOn = draft.keepDisplayOn
         audioPlayback = draft.audioPlayback
         sshFileTransfer = try? JSONEncoder().encode(draft.fileTransfer)
         sshForwardingRules = try? JSONEncoder().encode(draft.forwardingRules)

@@ -372,6 +372,10 @@ private struct TunnelFormHost: View {
                 window.makeKeyAndOrderFront(nil)
                 app.activate()
                 settle()
+                press("Keep computer awake")
+                precondition(session.keepAwake && labels().contains { $0.contains("Keeping awake") })
+                press("Keep computer awake")
+                precondition(!session.keepAwake)
                 try snapshot("workspace-\(scheme)-\(Int(width))")
             }
         }
@@ -382,6 +386,21 @@ private struct TunnelFormHost: View {
         print("PASS templates preselect type; terminal tools follow visible surface; idle Disconnect All is immediate")
 
         workspace.close(session)
+        for kind in [RemoteProtocol.rdp, .vnc, .ftp, .ftps] {
+            var profile = ConnectionDraft()
+            profile.name = "Synthetic toolbar"
+            profile.kind = kind
+            let desktop = RemoteSession(profile: profile, workspace: workspace, persistent: false)
+            desktop.state = .connected
+            workspace.sessions = [desktop]
+            workspace.selectedSessionID = desktop.id
+            settle()
+            press("Keep computer awake")
+            precondition(desktop.keepAwake && labels().contains { $0.contains("Keeping awake") })
+            workspace.close(desktop)
+            precondition(!PowerAssertionManager.shared.isActive(sessionID: desktop.id))
+        }
+        print("PASS Keep Awake toolbar toggles and tab cleanup for RDP, VNC, FTP and FTPS")
         window.setContentSize(NSSize(width: 540, height: 600))
         func showEditor(name: String) {
             var edited = savedDraft

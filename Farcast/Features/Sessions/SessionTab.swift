@@ -13,6 +13,7 @@ struct SessionTab: View {
                 HStack(spacing: 6) {
                     Circle().fill(session.state.color).frame(width: 6, height: 6)
                         .accessibilityHidden(true)
+                    if session.keepAwake { KeepAwakeBadge() }
                     ConnectionProtocolIcon(
                         kind: session.profile.kind,
                         routed: session.profile.wireGuardID != nil, vpnState: session.vpnState
@@ -32,7 +33,10 @@ struct SessionTab: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(session.profile.name), \(session.profile.kind.rawValue)")
-            .accessibilityValue(session.state.title + (session.hasUnreadOutput ? ", new terminal output" : ""))
+            .accessibilityValue(
+                session.state.title + (session.keepAwake ? ", keeping awake" : "")
+                    + (session.hasUnreadOutput ? ", new terminal output" : "")
+            )
             .accessibilityAddTraits(selected ? .isSelected : [])
             .help("\(session.profile.name) · \(session.state.title)")
 

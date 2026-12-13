@@ -19,6 +19,9 @@ import SwiftData
             saved.rdpLaunchFullScreen == nil && saved.rdpUseAllMonitors == nil && saved.rdpRetinaDisplay == nil)
         var draft = ConnectionDraft(saved)
         precondition(!draft.launchFullScreen && !draft.useAllMonitors && !draft.retinaDisplay)
+        precondition(!draft.keepAwakeOnConnect && !draft.keepDisplayOn)
+        draft.keepAwakeOnConnect = true
+        draft.keepDisplayOn = true
         draft.launchFullScreen = true
         draft.useAllMonitors = true
         draft.retinaDisplay = true
@@ -29,6 +32,7 @@ import SwiftData
         precondition(
             roundTrip.id == draft.id && roundTrip.launchFullScreen && roundTrip.useAllMonitors
                 && roundTrip.retinaDisplay)
+        precondition(roundTrip.keepAwakeOnConnect && roundTrip.keepDisplayOn)
         precondition(roundTrip.desktopWidth == 1234 && roundTrip.desktopHeight == 777)
         print("PASS automatic migration preserves pre-display profile IDs, metadata, dimensions and legacy defaults")
     }

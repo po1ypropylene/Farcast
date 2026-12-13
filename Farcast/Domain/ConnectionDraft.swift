@@ -31,6 +31,8 @@ struct ConnectionDraft: Identifiable, Equatable {
     var redirectedFolders: [RDPFolderExport] = []
     var redirectedFoldersUnavailable = false
     var wireGuardID: UUID?
+    var keepAwakeOnConnect = false
+    var keepDisplayOn = false
     var audioPlayback = true
     var fileTransfer = FileTransferSettings()
     var forwardingRules: [SSHForwardingRule] = []
@@ -65,6 +67,8 @@ struct ConnectionDraft: Identifiable, Equatable {
             }
         }
         wireGuardID = saved.wireGuardID
+        keepAwakeOnConnect = saved.keepAwakeOnConnect ?? false
+        keepDisplayOn = saved.keepDisplayOn ?? false
         audioPlayback = saved.audioPlayback
         fileTransfer = saved.fileTransfer
         if let data = saved.sshForwardingRules {

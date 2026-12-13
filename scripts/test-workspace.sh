@@ -6,7 +6,7 @@ xcrun swiftc -parse-as-library -target arm64-apple-macos27.0 \
   Farcast/Domain/*.swift Farcast/Persistence/*.swift \
   Farcast/Shared/Security/*.swift Farcast/Shared/Prompting/*.swift \
   Farcast/Shared/Testing/*.swift Farcast/Features/Connections/EditorRequest.swift \
-  Farcast/Features/Workspace/Workspace.swift Farcast/App/AppDelegate.swift \
+  Farcast/Features/Workspace/Workspace.swift Farcast/App/AppDelegate.swift Farcast/Shared/PowerAssertionManager.swift \
   Tests/Integration/Workspace/WorkspaceChecks.swift \
   -o "$fixture_root/client"
 "$fixture_root/client"

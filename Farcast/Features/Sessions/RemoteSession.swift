@@ -9,10 +9,43 @@ import SwiftUI
     private(set) var profile: ConnectionDraft
     let persistent: Bool
     let bypassVPN: Bool
+    @Published private(set) var keepAwake = false
+    @Published private(set) var keepDisplayOn: Bool
+    @Published var powerError: String?
+    private var appliedPowerDefaults = false
+
+    func setKeepAwake(_ enabled: Bool, automatic: Bool = false) {
+        guard enabled else {
+            PowerAssertionManager.shared.release(sessionID: id)
+            keepAwake = false
+            return
+        }
+        guard state == .connected else { return }
+        keepAwake = PowerAssertionManager.shared.acquire(
+            sessionID: id, name: profile.name, keepDisplayOn: keepDisplayOn)
+        if !keepAwake && !automatic { powerError = String(localized: "Couldn’t keep this Mac awake.") }
+    }
+
+    func setKeepDisplayOn(_ enabled: Bool) {
+        guard state == .connected else { return }
+        if keepAwake && !PowerAssertionManager.shared.acquire(sessionID: id, name: profile.name, keepDisplayOn: enabled)
+        {
+            powerError = String(localized: "Couldn’t keep the display on.")
+            return
+        }
+        keepDisplayOn = enabled
+    }
+
     @Published private(set) var connectedAt: Date?
     @Published private(set) var terminalZoom = 100
     @Published var state = SessionState.waiting {
         didSet {
+            if state == .connected && !appliedPowerDefaults {
+                appliedPowerDefaults = true
+                if profile.keepAwakeOnConnect { setKeepAwake(true, automatic: true) }
+            }
+            // RDP reports failure before its worker decides whether to retry.
+            if !state.active && rdpCredential == nil { setKeepAwake(false) }
             terminal?.view.inputEnabled = state == .connected && terminalAvailable
             if state == .connected && oldValue != .connected { connectedAt = Date() }
             if state != .connected { connectedAt = nil }
@@ -133,6 +166,7 @@ import SwiftUI
         makeRDPClient: @escaping @MainActor () -> FCRDPClient = { FCRDPClient() }
     ) {
         self.profile = profile
+        keepDisplayOn = profile.keepDisplayOn
         self.makeRDPClient = makeRDPClient
         self.screenSnapshot = screenSnapshot
         self.workspace = workspace
@@ -1104,6 +1138,7 @@ import SwiftUI
                 record(message)
             }
             rdpCredential = nil
+            setKeepAwake(false)
             return
         }
         // Invalidate queued callbacks before scheduling a fresh native client and tunnel lease.
@@ -1130,7 +1165,10 @@ import SwiftUI
         update("disconnected", message: "RDP disconnected for Mac sleep.", attempt: generation)
         rdpSleepInterrupted = true
         message = "RDP disconnected for Mac sleep. Reconnect after waking to continue."
-        if workspace?.reconnectRDPAfterWake != true { rdpCredential = nil }
+        if workspace?.reconnectRDPAfterWake != true {
+            rdpCredential = nil
+            setKeepAwake(false)
+        }
         // Interrupt socket waits as well as cancelling queued protocol work. Cleanup
         // and onStopped remain worker-owned; wake must not replace a live worker.
         rdp?.disconnect()
@@ -1145,6 +1183,7 @@ import SwiftUI
             workspace?.isShuttingDown != true
         else {
             rdpCredential = nil
+            setKeepAwake(false)
             return
         }
         let attempt = generation

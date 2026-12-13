@@ -35,6 +35,7 @@ import SwiftUI
         }.defaultSize(width: 1280, height: 820)
             .commands {
                 SidebarCommands()
+                KeepAwakeCommands()
                 CommandGroup(after: .appInfo) {
                     Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
                 }
