@@ -2,11 +2,10 @@
 
 ## Set up
 
-1. Open **File → VPN Connections…**, or **Add → WireGuard Connections…**.
-   The connection editor also has **Manage WireGuard Connections…**.
-2. Choose **New**. Import your WireGuard `.conf` file, or enter a name, interface
-   address/prefix, private key, peer public key and endpoint. Routing is automatic;
-   optional Allowed IPs, DNS and preshared key settings are under **Advanced**. Save.
+1. Open **File → VPN Connections…** or choose **Manage VPN Connections…** from the connection editor’s **Connect via** menu.
+2. Choose **New**, select **WireGuard**, then import your WireGuard `.conf` file, or enter a name, interface
+   address/prefix, private key, peer public key and endpoint. Routing is automatic.
+   Optional Allowed IPs, DNS and preshared key settings are under **Advanced**. Save.
 3. Add or edit an **SSH, RDP, VNC, FTP or FTPS** connection. Enter the server's private IP address or
    its internal DNS name as **Address**, with its normal protocol port.
 4. Choose the saved profile under **General → Network → Connect via**, then **Save & Connect**.
@@ -14,12 +13,11 @@
    Verify any SSH host-key or RDP/VNC certificate prompt against your administrator's fingerprint,
    as with a direct connection.
 
-You can keep several named WireGuard profiles. **Direct** is
-an explicit selection; a missing/deleted profile or tunnel failure never selects
-it automatically. Deleting a WireGuard profile leaves references in connection profiles
-unresolved so they refuse to connect. Edit those connection profiles to choose a valid
-profile or deliberately select Direct. Active sessions retain their configuration
-until disconnected. Reconnect loads the current connection and WireGuard settings.
+If a profile is missing or the tunnel fails, Farcast stops the connection. Choose another profile or **Direct** in the editor. **Connect Direct** bypasses the VPN for one session. Existing sessions keep their configuration until disconnected. Reconnect loads the current connection and WireGuard settings.
+
+## Before changing keys
+
+Disconnect all sessions using the profile before editing it. Tabs using one profile share a WireGuard device. Closing one tab leaves the others connected. Using the same private key in another profile or VPN client at the same time can disrupt both connections.
 
 ## Configuration details
 
@@ -43,14 +41,7 @@ until disconnected. Reconnect loads the current connection and WireGuard setting
   zero disables persistent keepalives. ListenPort in an import is accepted but
   ignored: the app chooses its own ephemeral UDP port. Scripts, extra settings,
   duplicate fields, and multiple peers are rejected with a redacted error.
-- The server must allow outbound UDP to the WireGuard endpoint and route/permit
-  the configured peer address to the private server. The app does not change
+- Your Mac needs outbound UDP access to the WireGuard endpoint. The VPN gateway must allow traffic from the configured tunnel address to the private server. The app does not change
   the server's routing/firewall. RDP UDP multitransport is disabled on this path;
   the existing desktop, input, clipboard and audio channels continue over TCP.
 - Allow passive FTP data ports on the same server address as the control connection.
-- All tabs using the same saved profile share one encrypted device with independent
-  destination connections. Disconnecting one tab leaves the others connected.
-  Disconnect all sessions using a profile before applying edited keys/settings.
-  Do not create separate profiles with the same private key for simultaneous use,
-  or use that same WireGuard identity concurrently in an external VPN client:
-  competing endpoints can disrupt connectivity at the server.

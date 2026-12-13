@@ -4,6 +4,8 @@
 
 The main-actor workspace owns each RemoteSession, its connection draft snapshot and persistent terminal or desktop surface. Recreating a view or returning a detached window must preserve the session. Generation IDs reject callbacks from retired attempts. Disconnect cancels prompts and transport work. Wait for worker cleanup before reconnecting.
 
+RemoteSession holds local idle sleep requests by session UUID through the main-actor PowerAssertionManager. It applies saved defaults on first connection and defers release through RDP worker cleanup until the retry decision. Changing views or windows leaves the requests intact.
+
 Each native adapter owns its protocol handles on its worker. Deliver UI updates on the main actor. SSH terminal output uses backpressure. Desktop producers publish the latest frame to a bounded mailbox so rendering cannot accumulate stale frames. Immutable snapshots also supply screenshots. Keep conversion and file writes off the main actor.
 
 ## Application updates

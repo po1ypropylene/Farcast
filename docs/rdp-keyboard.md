@@ -15,8 +15,8 @@ UTF-16 code units, including surrogate pairs, each have a down/up pair. Physical
 navigation, function keys, Control/Option shortcuts and Windows-key combinations
 retain the existing scan-code path. Apple keypad digits and operators use committed
 Unicode text without AppKit navigation bindings, including Shift and localized
-decimal separators; keypad Enter retains its extended Enter scan code. Mac Option continues to mean remote Alt;
-local Option dead-key composition is not supported. Command editing
+decimal separators. Keypad Enter retains its extended Enter scan code.
+Mac Option sends remote Alt, so local Option dead-key composition is unavailable. Command editing
 shortcuts suppress forwarded Windows keys until Command is actually released.
 App and session shortcuts release held input before handing control to AppKit.
 
@@ -30,7 +30,7 @@ client; stale-generation UI callbacks cannot deliver into its replacement.
 
 ## Verification
 
-Run `scripts/test-rdp-keyboard.sh` for AppKit event translation and `scripts/test-rdp.sh` and `scripts/test-rdp-nla.sh` for events decoded by the peer. Verify held modifiers across focus, pop-out and full-screen transitions on an authorized interactive Windows session. Leave Sticky Keys prompts enabled. Non-US layouts, AltGr, IME and sustained typing need live validation.
+Run `scripts/test-rdp-keyboard.sh` for AppKit event translation and `scripts/test-rdp.sh` and `scripts/test-rdp-nla.sh` for events decoded by the peer. Verify held modifiers across focus, pop-out and full-screen transitions on an authorized interactive Windows session. With the desktop focused, press **⌥⌘K**. Check that the local Keep Awake setting changes and that subsequent remote input has no stuck modifiers. Leave Sticky Keys prompts enabled. Non-US layouts, AltGr, IME and sustained typing need live validation.
 
 ## Protocol references
 

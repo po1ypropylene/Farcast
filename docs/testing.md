@@ -10,7 +10,7 @@ scripts/prepare-rdp-fixture.sh
 
 ## Select a regression suite
 
-Run scripts below from `scripts/`. Start with the code path affected. A fixture peer checks the wire protocol, a session test checks the production controller, and a migration test must open a store written with the older schema.
+Stay in the repository root. Prefix each script name below with `scripts/`, for example `scripts/test-ssh.sh`. Start with the affected code path. A fixture peer checks the wire protocol, a session test checks the production controller, and a migration test must open a store written with the older schema.
 
 | Change | Checks |
 | --- | --- |
@@ -24,6 +24,13 @@ Run scripts below from `scripts/`. Start with the code path affected. A fixture 
 | Workspace and UI | `test-workspace.sh` includes RDP reconnect and window-return checks. Run those separately for a targeted change. Use `test-connection-ui.sh` and `test-vpn-ui.sh` for editors, Settings and storage flows. |
 | Maintenance and signing | `python3 -m unittest discover -s Tests/Maintenance -v`, `python3 scripts/check-repository-hygiene.py`. Use `test-signing-continuity.sh` when changing credential access or signing. |
 | Protected-file probe | `test-live-fixtures.sh` uses synthetic peers. Use the [real-server procedure](local-testing.md) for authorized live checks. |
+
+## Keep Awake
+
+1. Run `swift test --scratch-path .build/core-tests --filter PowerAssertionTests`. The tests query `pmset` for synthetic session IDs and check system and display requests independently.
+2. Run `scripts/test-display-migration.sh`, `scripts/test-workspace.sh` and `scripts/test-connection-ui.sh` for older profiles, SSH teardown, RDP recovery and button behavior.
+3. In the Release app, open two disposable connections with synthetic names. Toggle **⌥⌘K** in each. Check the menu checkmark, cup icons and status text. Confirm each has its own `PreventUserIdleSystemSleep` entry in `pmset -g assertions`. Inspect locally because reasons include connection names.
+4. Enable **Also keep display on** for one session. Check for one additional `PreventUserIdleDisplaySleep` entry. Move that session to its own window and back, then close it. Only the other session’s request should remain. Disconnect it and verify both requests are gone.
 
 ## Measurements and manual checks
 

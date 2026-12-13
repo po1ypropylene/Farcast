@@ -4,7 +4,7 @@
 
 Install Xcode with the macOS SDK and Metal compiler, Git, CMake, Python 3 and Go 1.27+.
 The first dependency build needs internet access. Install an Apple Development
-certificate in Xcode → Settings → Accounts → Manage Certificates; subsequent builds
+certificate in Xcode → Settings → Accounts → Manage Certificates. Subsequent builds
 must retain the [pinned signing identity](packaging.md).
 
 Quit the development copy in `.build/Xcode/Build/Products/Release` before rebuilding
@@ -22,6 +22,8 @@ scripts/build.sh
 open ".build/Xcode/Build/Products/Release/Farcast.app"
 ```
 
+The build script prepares Sparkle from a verified binary archive and builds the VPN helper and rsync. Xcode resolves SwiftTerm. See [testing](testing.md) for the separate Python fixture environment.
+
 ## Maintenance
 
 - Preview dependency changes with `scripts/update-dependencies.py --latest`. Add `--apply --build` to update and rebuild. libssh2 tracks an immutable master commit for unreleased fixes. Review pins and bundled notices, then verify affected protocols.
@@ -32,7 +34,7 @@ open ".build/Xcode/Build/Products/Release/Farcast.app"
 
 `Version.xcconfig` owns both version fields. Each `scripts/build.sh` invocation reserves the next build number. Keep the marketing version until an explicit release request. Follow the [release rules](../AGENTS.md) for the changelog and version choice.
 
-Test the warning-free Release app, then run `scripts/build-dmg.sh` once. It packages and verifies the existing bundle. The DMG and checksum are under `.build/releases`. From that directory run `shasum -a 256 -c <filename>.dmg.sha256`. See [packaging](packaging.md) for signing and mounted-image checks.
+Test the warning-free Release app, then run `scripts/build-dmg.sh` once. It packages and verifies the existing bundle. The DMG and checksum are under `.build/releases`. From that directory, run `shasum -a 256 -c` followed by the exact checksum filename printed by the script. See [packaging](packaging.md) for signing and mounted-image checks.
 
 ### Publish a GitHub update
 

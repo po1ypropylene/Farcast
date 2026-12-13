@@ -17,7 +17,7 @@ Enable only authorized entries. The live probe supports SSH and RDP password aut
 | `FARCAST_TEST_RDP=1` | Probe RDP at the standard 1024 × 768 baseline. |
 | `FARCAST_TEST_RDP_FULLSCREEN=1` | Require received pixels at the primary display dimensions. Add `FARCAST_TEST_RDP_RETINA=1` for Retina. |
 
-A skipped entry supplies no live evidence. Use `scripts/test-live-fixtures.sh` to exercise the probe against disposable servers.
+A skipped entry supplies no live evidence. The probe does not type commands or drive the desktop. Keep it separate from interactive UI tests. Use `scripts/test-live-fixtures.sh` to exercise the probe against disposable servers.
 
 ## Import into the app
 

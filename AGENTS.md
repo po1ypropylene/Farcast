@@ -5,14 +5,14 @@ Read README.md, docs/architecture.md, docs/local-testing.md, docs/branding.md an
 ## Product boundaries
 
 - Native SwiftUI app, macOS 27+, **arm64 only**. No Intel/older-macOS compatibility work.
-- SSH console and on-demand SFTP file transfer share one authenticated SSH session; RDP and VNC provide desktop access. No SCP/WebDAV, SSH agent requirement or external protocol executable except rsync for SSH file transfers.
+- SSH console and on-demand SFTP file transfer share one authenticated SSH session; RDP and VNC provide desktop access. FTP and FTPS use the shared Files browser. No SCP/WebDAV, SSH agent requirement or external protocol executable except rsync for SSH file transfers.
 - Authentication is in-app password, imported private key, or keyboard-interactive. No agent selection UI.
 - Protocol adapters are independently written. Do not copy code or assets from unrelated projects.
 - Do not spawn subagents unless the user explicitly asks for delegation.
 
 ## Code placement
 
-App contains lifecycle/composition. Domain contains connection drafts, protocol/auth types and session state. Persistence contains SwiftData entities/import operations. Features contains SwiftUI workflows and session/workspace controllers. Shared contains Keychain/trust, prompt coordination, and test-document parsing. Protocols contains persistent terminal/desktop surfaces. Native/SSH, Native/RDP and Native/VNC contain Objective-C adapters and their headers. Tests/Integration is separated by protocol; fixtures are not app seed data.
+App contains lifecycle/composition. Domain contains connection drafts, protocol/auth types and session state. Persistence contains SwiftData entities/import operations. Features contains SwiftUI workflows and session/workspace controllers. Shared contains Keychain/trust, prompt coordination, local power assertions and test-document parsing. Protocols contains persistent terminal/desktop surfaces. Native/SSH, Native/FTP, Native/RDP and Native/VNC contain Objective-C adapters and their headers. Tests/Integration is separated by protocol; fixtures are not app seed data.
 
 Xcode uses a synchronized source folder. A file under Farcast is automatically included; avoid placing test-only tools or secrets there. The standalone Package.swift builds only Domain/Persistence/Shared for core tests. Preserve SwiftData entity names and property identities during refactoring; do not reset the user's database.
 

@@ -10,13 +10,23 @@ Review the release notes and choose when to install. If a restart is pending, fi
 
 ## Connect
 
-Press **⌘N** for a saved connection or **⌘K** for Quick Connect. Choose SSH, RDP, VNC or FTP/FTPS, enter the server address and sign-in details, then connect. SSH accepts passwords, imported private keys and interactive prompts. Compare any unfamiliar host key or certificate fingerprint with one supplied by your administrator before trusting it.
+Press **⌘N** to create a saved connection or **⌘K** for Quick Connect. Choose SSH, RDP, VNC or FTP/FTPS, enter the server address and sign-in details, then connect. SSH accepts passwords, imported private keys and interactive prompts. Compare any unfamiliar host key or certificate fingerprint with one supplied by your administrator before trusting it.
 
 On **FTP/FTPS**, leave **Use TLS (FTPS)** enabled for encrypted transfers or clear it for plain FTP. Quick Connect sets this option from the `ftps://` or `ftp://` address.
 
 Double-click a saved connection to open it. Use folders and search in the sidebar to find it again. **⌥⌘I** opens Connection Details. Close a popped-out window to return the session to the workspace. **⇧⌘R** reconnects.
 
 ## Work in a session
+
+### Keep your Mac awake
+
+Press **⌥⌘K** or choose **Connection → Keep Computer Awake**. You can also click the moon beside the SSH tools or in the toolbar for other connections. The moon changes to a cup. Click it again to turn Keep Awake off.
+
+A cup in a tab or sidebar row identifies a session keeping your Mac awake. If several sessions show a cup, each one can keep the Mac awake independently. Disconnecting or closing a session releases its request. Automatic RDP retries keep it active.
+
+Use the arrow beside the moon or cup to keep the display on too. **Always turn on for this connection** saves the options for future connections. You can also set them in **General → Power** when editing a saved connection. Quick Connect settings last for one session. This prevents idle sleep on your Mac only. Choosing Sleep or closing the lid can still put the Mac to sleep.
+
+### Files, tunnels and desktops
 
 - **SSH files.** Open **Files** or **Split View**. Choose a local folder when macOS asks, open the destination folder, then drag files across or choose **Upload** or **Download**. You can browse elsewhere while the copy runs. Automatic prefers rsync and falls back to SFTP if rsync cannot start. Server browsing requires SFTP.
 - **FTP and FTPS.** Both open directly in Files. FTPS requires a trusted certificate and uses implicit TLS on port 990 and explicit TLS on other ports. Plain FTP sends passwords and files unencrypted. Allow passive ports on the selected route. To move between the Mac and server, copy first, verify and delete separately.
